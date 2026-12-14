@@ -19,7 +19,8 @@
   .progress{scroll-margin-top:12px;display:flex;gap:6px;margin:20px 0 8px}
   .progress span{flex:1;height:6px;border-radius:3px;background:var(--line);transition:background .3s}
   .progress span.on{background:var(--accent)}
-  .steplabel{font-size:.9rem;color:var(--muted);margin-bottom:12px}
+  .steplabel{font-size:.9rem;font-weight:400;color:var(--muted);margin:0 0 12px}
+  .steplabel:focus,#doneH:focus{outline:none}
   .card{background:var(--card);border-radius:var(--radius);padding:22px;
     box-shadow:0 1px 3px rgba(20,30,50,.06);margin-bottom:16px}
   .card h2{font-size:1.2rem;margin:0 0 4px}
@@ -38,8 +39,8 @@
     background:var(--tbg);transition:transform .1s,border-color .2s;position:relative}
   .tile .ico{display:block;font-size:1.9rem;margin-bottom:6px}
   .tile:hover{transform:translateY(-1px)}
-  .tile[aria-pressed=true]{border-color:var(--tline);box-shadow:0 0 0 3px var(--tbg)}
-  .tile[aria-pressed=true]::after{content:"✓";position:absolute;top:8px;right:10px;
+  .tile[aria-checked=true]{border-color:var(--tline);box-shadow:0 0 0 3px var(--tbg)}
+  .tile[aria-checked=true]::after{content:"✓";content:"✓"/"";position:absolute;top:8px;right:10px;
     width:22px;height:22px;border-radius:50%;background:var(--tline);color:#fff;font-size:.8rem;line-height:22px}
   .cat{border-left:6px solid var(--tline);background:linear-gradient(90deg,var(--tbg),#fff 40%)}
   .opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:48px}
@@ -137,8 +138,8 @@
   html.hc{--bg:#fff;--card:#fff;--text:#000;--muted:#000;--line:#000;--accent:#0033a0;--accent-soft:#ffeb3b;--err:#b00000}
   html.hc .card{border:2px solid #000;box-shadow:none}
   html.hc .tile{background:#fff !important;border-color:#000}
-  html.hc .tile[aria-pressed=true]{background:#ffeb3b !important;box-shadow:0 0 0 3px #000}
-  html.hc .tile[aria-pressed=true]::after{background:#000}
+  html.hc .tile[aria-checked=true]{background:#ffeb3b !important;box-shadow:0 0 0 3px #000}
+  html.hc .tile[aria-checked=true]::after{background:#000}
   html.hc .cat{background:#fff !important;border-left-color:#000}
   html.hc input[type=text],html.hc textarea{border:2px solid #000}
   html.hc .gps{border-color:#000;background:#ffeb3b;color:#000}
@@ -151,6 +152,26 @@
   html.hc .progress span.on{background:#000}
   html.hc .info,html.hc .info.urgent{background:#fff;border:2px solid #000}
   html.hc :focus-visible{outline:4px solid #ff6a00 !important;outline-offset:2px}
+  h1 .svgico{width:1.2em;height:1.2em;vertical-align:-.22em}
+  /* Telefona vai datora iebūvētais kontrasta režīms (piem., Windows kontrasta tēmas) */
+  @media (forced-colors: active){
+    body,.bottombar,.card,.cat,.tile,.guide,.info,.done,.opt:hover,.a11y button,.btn,.seg span,.gps,.drop{background:Canvas !important;color:CanvasText !important}
+    header p,.hint,.steplabel,.gpsinfo,.grupa h3,.a11y .lbl,.or,.err,.guide .piez,label.f .req{color:CanvasText !important}
+    input[type=text],textarea{background:Field;color:FieldText;border:2px solid FieldText}
+    .svgico,.guide svg,.guide figure,.thumbs img{forced-color-adjust:none}
+    .tile .ico,h1 .ico{forced-color-adjust:none;display:block;width:max-content;margin:0 auto 6px;background:#fff;border-radius:8px;padding:3px}
+    h1 .ico{display:inline-block;margin:0;padding:2px}
+    .tile,.btn,.a11y button,.seg span,.drop,.gps,.thumbs button{border:2px solid ButtonText}
+    .tile[aria-checked=true],.a11y button[aria-pressed=true],.seg input:checked+span{forced-color-adjust:none;background:Highlight !important;color:HighlightText !important;border:3px solid Highlight;box-shadow:none}
+    .tile[aria-checked=true]::after{forced-color-adjust:none;background:HighlightText;color:Highlight}
+    .progress span{forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}
+    .progress span.on{background:Highlight;border-color:Highlight}
+    .card,.guide,.info{border:2px solid CanvasText}
+    .cat{border-left:6px solid CanvasText}
+    .wait::before{forced-color-adjust:none;border-color:GrayText;border-top-color:Highlight}
+    .wa-btn{border:2px solid LinkText}
+    :focus-visible{outline:3px solid Highlight !important;outline-offset:2px}
+  }
 </style>
 </head>
 <body>
@@ -163,12 +184,12 @@
     <button type="button" id="hcBtn" aria-pressed="false">◐ Augsts kontrasts</button>
   </div>
   <header>
-    <h1>♿ Pieejamības problēmu pieteikums</h1>
+    <h1><span class="ico" aria-hidden="true"><svg class="svgico" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="5" fill="#1d3f9e"/><g transform="translate(1.5 1.8) scale(1.1667)"><circle cx="10" cy="3.2" r="2.5" fill="#fff"/><path d="M10 7V14H16.6L19 19.6" stroke="#fff" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 10.2H15.4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M6.22 11.82A6.2 6.2 0 1 0 16.22 18.82" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></svg></span> Pieejamības problēmu pieteikums</h1>
     <p>Paldies, ka palīdzi padarīt pilsētu pieejamāku!</p>
   </header>
 
   <div class="progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-  <div class="steplabel" id="steplabel" aria-live="polite"></div>
+  <h2 class="steplabel" id="steplabel" tabindex="-1"></h2>
 
   <form id="f" novalidate>
     <!-- 1. solis: kategorija -->
@@ -189,32 +210,32 @@
     <!-- 3. solis: atrašanās vieta -->
     <section class="step hidden" data-title="Atrašanās vieta">
       <div class="card">
-        <h2>📍 Kur tas ir?</h2>
+        <h2><span aria-hidden="true">📍</span> Kur tas ir?</h2>
         <p class="hint">Izmanto savu atrašanās vietu vai ieraksti adresi.</p>
-        <button type="button" class="gps" id="gpsBtn">📍 Izmantot manu atrašanās vietu</button>
+        <button type="button" class="gps" id="gpsBtn"><span aria-hidden="true">📍</span> Izmantot manu atrašanās vietu</button>
         <p class="gpsinfo" id="gpsInfo" aria-live="polite"></p>
         <div class="or">vai</div>
         <label class="f" for="vieta">Adrese vai vietas apraksts <span class="req">*</span></label>
-        <input type="text" id="vieta" autocomplete="street-address" placeholder="Piem., Brīvības iela 100, pie veikala">
+        <input type="text" id="vieta" aria-required="true" autocomplete="street-address" placeholder="Piem., Brīvības iela 100, pie veikala">
       </div>
     </section>
 
     <!-- 4. solis: foto un komentārs -->
     <section class="step hidden" data-title="Foto un komentārs">
       <div class="card">
-        <h2>📷 Foto <span id="fotoObl" style="font-weight:400;color:var(--muted)">(nav obligāti)</span></h2>
+        <h2><span aria-hidden="true">📷</span> Foto <span id="fotoObl" style="font-weight:400;color:var(--muted)">(nav obligāti)</span></h2>
         <p class="hint">Vari pievienot līdz <span id="maxFoto"></span> foto.</p>
         <div id="fotoPamaciba"></div>
         <div class="fotoBtns">
           <input type="file" id="fotoKamera" accept="image/*" capture="environment" class="sr">
-          <label class="drop" for="fotoKamera">📷 Uzņemt foto</label>
+          <label class="drop" for="fotoKamera"><span aria-hidden="true">📷</span> Uzņemt foto</label>
           <input type="file" id="foto" accept="image/*" multiple class="sr">
-          <label class="drop" for="foto">🖼️ Izvēlēties no galerijas</label>
+          <label class="drop" for="foto"><span aria-hidden="true">🖼️</span> Izvēlēties no galerijas</label>
         </div>
         <div class="thumbs" id="thumbs"></div>
       </div>
       <div class="card">
-        <h2>💬 Komentārs <span style="font-weight:400;color:var(--muted)">(nav obligāti)</span></h2>
+        <h2><span aria-hidden="true">💬</span> Komentārs <span style="font-weight:400;color:var(--muted)">(nav obligāti)</span></h2>
         <p class="hint">Ja vēlies, apraksti sīkāk, kas notika vai kas būtu jāuzlabo.</p>
         <label class="sr" for="komentars">Komentārs</label>
         <textarea id="komentars" placeholder="Piem., apmale ir apmēram 15 cm augsta, ar ratiņkrēslu nevar uzbraukt."></textarea>
@@ -224,20 +245,20 @@
     <!-- 5. solis: steidzamība un kontakti -->
     <section class="step hidden" data-title="Steidzamība un kontakti">
       <div class="card">
-        <h2>⚠️ Vai tas ir steidzami?</h2>
+        <h2 id="steidzH"><span aria-hidden="true">⚠️</span> Vai tas ir steidzami?</h2>
         <p class="hint">Steidzami ir tad, ja problēma tieši tagad apdraud drošību vai neļauj pārvietoties. Steidzamos gadījumos pēc iesniegšanas varēsi uzreiz uzrakstīt Apeironam WhatsApp.</p>
-        <div class="seg" role="radiogroup">
+        <div class="seg" role="radiogroup" aria-labelledby="steidzH">
           <label><input type="radio" name="steidzami" value="Jā"><span>Jā, steidzami</span></label>
           <label><input type="radio" name="steidzami" value="Nē"><span>Nē</span></label>
         </div>
       </div>
       <div class="card">
-        <h2>📞 Kontaktinformācija <span style="font-weight:400;color:var(--muted)">(obligāti)</span></h2>
+        <h2><span aria-hidden="true">📞</span> Kontaktinformācija <span style="font-weight:400;color:var(--muted)">(obligāti)</span></h2>
         <p class="hint">Lai varam ar tevi sazināties, ja pieteikumā kaut kas būs jāprecizē. Tavu kontaktinformāciju redzēs tikai pieteikumu apstrādātāji, un nevienam citam tā netiks nodota.</p>
         <label class="f" for="vards">Vārds <span class="req">*</span></label>
-        <input type="text" id="vards" autocomplete="given-name">
+        <input type="text" id="vards" aria-required="true" autocomplete="given-name">
         <label class="f" for="kontakts">E-pasts vai tālrunis <span class="req">*</span></label>
-        <input type="text" id="kontakts" required autocomplete="email" placeholder="Piem., vards@epasts.lv vai 20000000">
+        <input type="text" id="kontakts" required aria-required="true" autocomplete="email" placeholder="Piem., vards@epasts.lv vai 20000000">
       </div>
     </section>
 
@@ -252,12 +273,12 @@
   </form>
 
   <div class="card done hidden" id="done">
-    <div class="big">💙</div>
-    <h2>Paldies! Pieteikums saņemts.</h2>
+    <div class="big" aria-hidden="true">💙</div>
+    <h2 id="doneH" tabindex="-1">Paldies! Pieteikums saņemts.</h2>
     <p class="hint">Pieteikuma numurs: <span class="nr" id="doneId"></span></p>
     <p class="hidden" id="fotoStatus" role="status" aria-live="polite"></p>
     <div id="doneSteidz" class="info urgent hidden" style="text-align:center;margin-bottom:16px">
-      ⚠️ Pieteikums ir steidzams, tāpēc ziņo arī <b>Apeirona info tālrunim WhatsApp</b>.
+      <span aria-hidden="true">⚠️</span> Pieteikums ir steidzams, tāpēc ziņo arī <b>Apeirona info tālrunim WhatsApp</b>.
       <br><a class="wa-btn hidden" id="waBtn" target="_blank" rel="noopener">Atvērt WhatsApp</a>
     </div>
     <button class="btn pri" style="margin:0 auto" onclick="location.reload()">Pieteikt vēl vienu</button>
@@ -298,17 +319,18 @@ KATEGORIJAS.forEach((k, i) => {
   if (!grupas[g]) {
     const d = document.createElement('div');
     d.className = 'grupa';
-    d.innerHTML = `<h3>${g}</h3><div class="tiles"></div>`;
+    const gid = 'grp' + Object.keys(grupas).length;
+    d.innerHTML = `<h3 id="${gid}">${g}</h3><div class="tiles" role="group" aria-labelledby="${gid}"></div>`;
     $('#grupas').appendChild(d);
     grupas[g] = d.querySelector('.tiles');
   }
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'tile'; b.setAttribute('aria-pressed','false');
+  b.type = 'button'; b.className = 'tile'; b.setAttribute('role','checkbox'); b.setAttribute('aria-checked','false');
   b.style.setProperty('--tbg', k.bg); b.style.setProperty('--tline', k.line);
   b.innerHTML = `<span class="ico" aria-hidden="true">${k.ikona}</span>${k.nos}`;
   b.onclick = () => {
     izveletas.has(i) ? izveletas.delete(i) : izveletas.add(i);
-    b.setAttribute('aria-pressed', izveletas.has(i));
+    b.setAttribute('aria-checked', String(izveletas.has(i)));
     $('#err').textContent = '';
   };
   grupas[g].appendChild(b);
@@ -323,15 +345,16 @@ function zimetProblemas(){
     const tikaiTeksts = !k.problemas || !k.problemas.length;
     const c = document.createElement('div');
     c.className = 'card cat'; c.dataset.i = i;
+    c.setAttribute('role', 'group'); c.setAttribute('aria-labelledby', 'kh' + i);
     c.style.setProperty('--tbg', k.bg); c.style.setProperty('--tline', k.line);
     if (tikaiTeksts) {
       // "Cita pieejamības problēma": tikai brīvs teksts
-      c.innerHTML = `<h2>${k.ikona} ${k.nos}</h2>
+      c.innerHTML = `<h2 id="kh${i}"><span aria-hidden="true">${k.ikona}</span> ${k.nos}</h2>
         <p class="hint">Apraksti problēmu saviem vārdiem.</p>
         <input type="checkbox" value="__cits" checked hidden>
         <textarea class="other" style="display:block;margin:0" aria-label="Apraksti problēmu: ${k.nos}"></textarea>`;
     } else {
-      c.innerHTML = `<h2>${k.ikona} ${k.nos}</h2>` +
+      c.innerHTML = `<h2 id="kh${i}"><span aria-hidden="true">${k.ikona}</span> ${k.nos}</h2>` +
         k.problemas.map(p => `<label class="opt"><input type="checkbox" value="${p}"> ${p}</label>`).join('') +
         `<label class="opt"><input type="checkbox" value="__cits"> Cits</label>
          <input type="text" class="other" placeholder="Apraksti problēmu" aria-label="Cita problēma: ${k.nos}">`;
@@ -550,6 +573,8 @@ function radit(){
   if (cur === 3) fotoSolis();
   // Pārejot uz citu soli, ritina līdz soļu joslai (ne pašā augšā); pirmajā ielādē paliek augšā
   if (window.__raditInit) {
+    // Ekrānlasītājs sāk lasīt jauno soli no tā virsraksta (nevis paliek pie pogas apakšā)
+    try { $('#steplabel').focus({preventScroll:true}); } catch (e) { $('#steplabel').focus(); }
     const pr = document.querySelector('.progress');
     try { pr.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) { window.scrollTo(0, pr.offsetTop); }
   }
@@ -584,6 +609,7 @@ function iesniegt(){
     $('#f').classList.add('hidden'); document.querySelector('.progress').classList.add('hidden');
     $('#steplabel').classList.add('hidden'); $('#done').classList.remove('hidden');
     $('#doneId').textContent = res.id;
+    try { $('#doneH').focus({preventScroll:true}); } catch (e) {}
     if (fotoSutit.length && window.google && google.script && google.script.run) sutitFoto(res, fotoSutit, dati.vards);
     try { document.body.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) {}
     if (dati.steidzami === 'Jā') {
@@ -642,7 +668,7 @@ radit();
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbwTMrnh8qtmCkq_8fGxMbp4FMHaIXgLk4qWYpJkV-q4-afXdrE8_zC51cnSnQ0U9a_G/exec';
   // Kategoriju kopija, kas iekļauta lapā (atjaunojas automātiski, ja Kods.gs tiek mainīts)
-  var SNAP = {"kategorijas":[{"grupa":"Ielas un ārtelpa","nos":"Ietve","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\">\u003crect x=\"1\" y=\"11\" width=\"30\" height=\"12\" fill=\"#d3ead9\"/>\u003cpath d=\"M1 17h30M9 11v6M21 11v6M4 17v6M15 17v6M26 17v6\" stroke=\"#7cbf91\" stroke-width=\"1\"/>\u003crect x=\"1\" y=\"23\" width=\"30\" height=\"2.8\" fill=\"#9aa3ad\"/>\u003crect x=\"1\" y=\"25.8\" width=\"30\" height=\"5.2\" fill=\"#5f6b7a\"/>\u003ccircle cx=\"17.2\" cy=\"4\" r=\"2.9\" fill=\"#2f6b45\"/>\u003cpath d=\"M16.7 7.6L15.3 15M15.3 15L12 21.6M15.3 15L19 21.2M16.3 9.4L12.4 12.8M16.3 9.4L20.4 12\" stroke=\"#2f6b45\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\u003c/svg>","bg":"#e2f3e7","line":"#7cbf91","problemas":["Nav ietves, jāpārvietojas pa brauktuvi","Pārāk augstas apmales","Bedres vai nelīdzens segums, kas ļoti apgrūtina pārvietošanos vai bez citu palīdzības to nav iespējams izdarīt","Šķēršļi uz ietves (stabi, stendi, galdi u. c.)","Automašīnas, velosipēdi vai skrejriteņi traucē pārvietoties","Nenotīrīts sniegs","Apledojis vai slidens segums"]},{"grupa":"Ielas un ārtelpa","nos":"Gājēju pārejas un krustojumi","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\">\u003crect x=\"1.5\" y=\"1.5\" width=\"29\" height=\"29\" rx=\"4\" fill=\"#1f5fbf\"/>\u003cpath d=\"M16 4.5L29 27.5H3z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\"1\" stroke-linejoin=\"round\"/>\u003cpath d=\"M7.2 25.4l1.4-3h2.6l-1.4 3zM12 25.4l1.4-3H16l-1.4 3zM16.8 25.4l1.4-3h2.6l-1.4 3zM21.6 25.4l1.4-3h2l-.9 3z\" fill=\"#111\"/>\u003ccircle cx=\"17\" cy=\"10.2\" r=\"1.9\" fill=\"#111\"/>\u003cpath d=\"M16.5 12.6L15.4 17.4M15.4 17.4L13 21M15.4 17.4L18 20.6M16.2 13.8L13.4 15.6M16.2 13.8L19 15\" stroke=\"#111\" stroke-width=\"1.7\" stroke-linecap=\"round\"/>\u003c/svg>","bg":"#e3edfa","line":"#7fa6d6","problemas":["Pārāk augstas apmales","Pārāk īss zaļās gaismas signāls","Luksofora poga nedarbojas vai nav sasniedzama","Sniega kaudzes vai vaļņi"]},{"grupa":"Ielas un ārtelpa","nos":"Remontdarbi","ikona":"🚧","bg":"#fdf3d8","line":"#d6a93b","problemas":["Nav gājējiem paredzēta apvedceļa","Apvedceļš nav pieejams cilvēkiem ar kustību traucējumiem","Gājēju pāreja pārvietota un vairs nav piekļūstama","Pietura pārvietota un vairs nav piekļūstama","Nav droša remontdarbu nožogojuma","Būvmateriāli vai tehnika traucē pārvietoties"]},{"grupa":"Transports un stāvvietas","nos":"Stāvvieta","ikona":"🅿️","bg":"#fbe4e2","line":"#dc958e","problemas":["Automašīna novietota invalīdu stāvvietā bez stāvvietu izmantošanas kartes","Invalīdu stāvvieta aizņemta ar tehniku, sniega kaudzi vai ko citu","Pārāk šaura stāvvieta, apgrūtināta izkāpšana","Nav marķējuma vai ceļa zīmes","Nav pieejama ceļa no stāvvietas līdz ēkai","Nenotīrīts sniegs"]},{"grupa":"Transports un stāvvietas","nos":"Pietura","ikona":"🚏","bg":"#fbe7f1","line":"#d892b6","problemas":["Pietura nav sasniedzama (piekļūstama)","Nepiemērots apmales augstums iekāpšanai un izkāpšanai","Nav nojumes vai sola","Kustības saraksts nav sasniedzams vai salasāms","Nenotīrīts sniegs","Apledojis vai slidens segums"]},{"grupa":"Transports un stāvvietas","nos":"Sabiedriskais transports","ikona":"🚋","bg":"#eef6e0","line":"#7a9a3a","problemas":["Panduss vai pacēlājs nedarbojas","Transports apstājās pārāk tālu no apmales","Netika nodrošināta droša ratiņkrēsla nostiprināšana (tikai starppilsētu autobusos)","Nav iespējams piesprādzēties","Nedarbojas skaņas paziņojumi vai ekrāns"]},{"grupa":"Ēkas un piekļuve","nos":"Ieeja ēkā un uzbrauktuves","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\">\u003crect x=\"11\" y=\"3\" width=\"19\" height=\"25\" rx=\"1\" fill=\"#ead8c5\" stroke=\"#8a6340\" stroke-width=\"1.5\"/>\u003crect x=\"17.5\" y=\"11\" width=\"8\" height=\"17\" fill=\"#b07a4f\"/>\u003ccircle cx=\"23.6\" cy=\"19.8\" r=\"1\" fill=\"#f6e7d2\"/>\u003cpath d=\"M1 30.5L17.5 27.5V30.5z\" fill=\"#8a6340\"/>\u003cpath d=\"M2 25.8L16.5 23\" stroke=\"#8a6340\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>\u003cpath d=\"M5 25.2v4.4M12.5 23.8v4.6\" stroke=\"#8a6340\" stroke-width=\"1.2\" stroke-linecap=\"round\"/>\u003crect x=\"1\" y=\"30\" width=\"30\" height=\"1.6\" fill=\"#8a6340\"/>\u003c/svg>","bg":"#f3ebe3","line":"#bf9a78","problemas":["Ēkā nevar iekļūt, neizmantojot pakāpienus","Pārāk stāva vai šaura uzbrauktuve","Uzbrauktuve ir slidena","Smagas, grūti atveramas durvis","Pārāk augsts durvju slieksnis","Nenotīrīts sniegs vai apledojis"]},{"grupa":"Ēkas un piekļuve","nos":"Kāpnes","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\">\u003cpath d=\"M1 31v-7h7.5v-7H16v-7h7.5V3H31v28z\" fill=\"#9a8bd0\"/>\u003cpath d=\"M2 17L24 1\" stroke=\"#5e4fa8\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\u003cpath d=\"M6 14.1V24M13.5 8.6V17M21 3.2V10\" stroke=\"#5e4fa8\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>\u003c/svg>","bg":"#ece8f8","line":"#9a8bd0","problemas":["Nav margu vai tās ir bojātas","Pārāk augsti vai nevienādi pakāpieni","Nav kontrastējoša pakāpienu marķējuma","Kāpņu sākumā vai beigās nav nekāda apzīmējuma","Apledojis vai slidens segums"]},{"grupa":"Ēkas un piekļuve","nos":"Lifts un pacēlājs","ikona":"🛗","bg":"#e6f1f8","line":"#6aa3c8","problemas":["Nav lifta vai pacēlāja","Nedarbojas","Aizslēgts vai nepieciešama atslēga","Pārāk mazs ratiņkrēslam","Vadības vai izsaukšanas pogas nav sasniedzamas","Nav skaņas paziņojumu"]},{"grupa":"Ēkas un piekļuve","nos":"Tualete","ikona":"🚻","bg":"#e0f4f4","line":"#5aa8a8","problemas":["Nav pielāgotas tualetes","Aizslēgta vai jāprasa atslēga","Izmantota kā noliktava","Nepietiek vietas, lai pārvietotos ratiņkrēslā","Nav vai ir bojāti atbalsta rokturi","Trauksmes poga vai aukla nav sasniedzama vai nedarbojas"]},{"grupa":"Cits","nos":"Cita pieejamības problēma","ikona":"💬","bg":"#eef0f3","line":"#8a93a3","problemas":[]}],"whatsapp":"+371 22025922","maxFoto":5};
+  var SNAP = {"kategorijas":[{"grupa":"Ielas un ārtelpa","nos":"Ietve","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\">\u003ccircle cx=\"16\" cy=\"16\" r=\"15.2\" fill=\"#fff\" stroke=\"#1f2937\" stroke-width=\".8\"/>\u003ccircle cx=\"16\" cy=\"16\" r=\"13.4\" fill=\"#1d3f9e\"/>\u003ccircle cx=\"17.2\" cy=\"7.4\" r=\"2.3\" fill=\"#fff\"/>\u003cpath d=\"M16.8 10.6L15.3 17.6M15.3 17.6L12.2 24.4M15.3 17.6L19.2 23.6M16.4 12L12.8 15.6M16.4 12L20.2 15\" stroke=\"#fff\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/>\u003c/svg>","bg":"#e2f3e7","line":"#7cbf91","problemas":["Nav ietves, jāpārvietojas pa brauktuvi","Pārāk augstas apmales","Bedres vai nelīdzens segums, kas ļoti apgrūtina pārvietošanos vai bez citu palīdzības to nav iespējams izdarīt","Šķēršļi uz ietves (stabi, stendi, galdi u. c.)","Automašīnas, velosipēdi vai skrejriteņi traucē pārvietoties","Nenotīrīts sniegs","Apledojis vai slidens segums"]},{"grupa":"Ielas un ārtelpa","nos":"Gājēju pārejas un krustojumi","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\">\u003crect x=\"1\" y=\"1\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#1d3f9e\"/>\u003crect x=\"2.7\" y=\"2.7\" width=\"26.6\" height=\"26.6\" rx=\"2.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1\"/>\u003cpath d=\"M16 5.6L27.2 26.4H4.8z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\"1\" stroke-linejoin=\"round\"/>\u003cpath d=\"M7.6 25l1.3-2.8h2.4L10 25zM12 25l1.3-2.8h2.4L14.4 25zM16.4 25l1.3-2.8h2.4L18.8 25zM20.8 25l1.3-2.8h2l-.8 2.8z\" fill=\"#111\"/>\u003ccircle cx=\"17\" cy=\"10.6\" r=\"1.8\" fill=\"#111\"/>\u003cpath d=\"M16.5 12.9L15.5 17.3M15.5 17.3L13.2 20.6M15.5 17.3L18 20.3M16.2 14L13.6 15.8M16.2 14L18.8 15.2\" stroke=\"#111\" stroke-width=\"1.6\" stroke-linecap=\"round\" fill=\"none\"/>\u003c/svg>","bg":"#e3edfa","line":"#7fa6d6","problemas":["Pārāk augstas apmales","Pārāk īss zaļās gaismas signāls","Luksofora poga nedarbojas vai nav sasniedzama","Sniega kaudzes vai vaļņi"]},{"grupa":"Ielas un ārtelpa","nos":"Remontdarbi","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M16 2.2L30.6 28.6H1.4z\" fill=\"#e4002b\" stroke=\"#e4002b\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>\u003cpath d=\"M16 8.8L25.4 25.6H6.6z\" fill=\"#fff\" stroke=\"#fff\" stroke-width=\".8\" stroke-linejoin=\"round\"/>\u003cg transform=\"translate(-3.4 -4.4) scale(1.22)\">\u003ccircle cx=\"13.6\" cy=\"14.6\" r=\"1.5\" fill=\"#111\"/>\u003cpath d=\"M13.4 16.4L12.6 20.6M12.6 20.6L10.8 24.2M12.6 20.6L14.4 24M13.2 17.4L16.6 19.6M16.2 18.8L19 23.4\" stroke=\"#111\" stroke-width=\"1.4\" stroke-linecap=\"round\" fill=\"none\"/>\u003cpath d=\"M17.6 24.6q2.6-4.2 5.6 0z\" fill=\"#111\"/>\u003c/g>\u003c/svg>","bg":"#fdf3d8","line":"#d6a93b","problemas":["Nav gājējiem paredzēta apvedceļa","Apvedceļš nav pieejams cilvēkiem ar kustību traucējumiem","Gājēju pāreja pārvietota un vairs nav piekļūstama","Pietura pārvietota un vairs nav piekļūstama","Nav droša remontdarbu nožogojuma","Būvmateriāli vai tehnika traucē pārvietoties"]},{"grupa":"Transports un stāvvietas","nos":"Stāvvieta","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\">\u003crect x=\"5.5\" y=\"1\" width=\"21\" height=\"19.5\" rx=\"3\" fill=\"#1d3f9e\"/>\u003crect x=\"6.9\" y=\"2.4\" width=\"18.2\" height=\"16.7\" rx=\"2\" fill=\"none\" stroke=\"#fff\" stroke-width=\".9\"/>\u003cpath fill=\"#fff\" fill-rule=\"evenodd\" d=\"M11.6 4.8h5.6a4.4 4.4 0 0 1 0 8.8h-2.6v3.6h-3zM14.6 7.4v3.6h2.4a1.8 1.8 0 0 0 0-3.6z\"/>\u003crect x=\"5.5\" y=\"21.6\" width=\"21\" height=\"9.6\" rx=\"1.6\" fill=\"#fff\" stroke=\"#1f2937\" stroke-width=\"1.1\"/>\u003cg transform=\"translate(11.4 22.2) scale(0.3583)\">\u003ccircle cx=\"10\" cy=\"3.2\" r=\"2.5\" fill=\"#111\"/>\u003cpath d=\"M10 7V14H16.6L19 19.6\" stroke=\"#111\" stroke-width=\"2.7\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003cpath d=\"M10 10.2H15.4\" stroke=\"#111\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\u003cpath d=\"M6.22 11.82A6.2 6.2 0 1 0 16.22 18.82\" stroke=\"#111\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/>\u003c/g>\u003c/svg>","bg":"#fbe4e2","line":"#dc958e","problemas":["Automašīna novietota invalīdu stāvvietā bez stāvvietu izmantošanas kartes","Invalīdu stāvvieta aizņemta ar tehniku, sniega kaudzi vai ko citu","Pārāk šaura stāvvieta, apgrūtināta izkāpšana","Nav marķējuma vai ceļa zīmes","Nav pieejama ceļa no stāvvietas līdz ēkai","Nenotīrīts sniegs"]},{"grupa":"Transports un stāvvietas","nos":"Pietura","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\">\u003crect x=\"1\" y=\"1\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#1d3f9e\"/>\u003crect x=\"4.6\" y=\"4.6\" width=\"22.8\" height=\"22.8\" rx=\"1.6\" fill=\"#fff\"/>\u003crect x=\"6.6\" y=\"11\" width=\"18.8\" height=\"8.6\" rx=\"2\" fill=\"#111\"/>\u003cpath d=\"M8.2 12.4h3.2v3.4H8.2zM12.4 12.4h3.2v3.4h-3.2zM16.6 12.4h3.2v3.4h-3.2zM20.8 12.4h3.2v3.4h-3.2z\" fill=\"#fff\"/>\u003ccircle cx=\"10.8\" cy=\"20\" r=\"2.1\" fill=\"#111\" stroke=\"#fff\" stroke-width=\".9\"/>\u003ccircle cx=\"21.2\" cy=\"20\" r=\"2.1\" fill=\"#111\" stroke=\"#fff\" stroke-width=\".9\"/>\u003c/svg>","bg":"#fbe7f1","line":"#d892b6","problemas":["Pietura nav sasniedzama (piekļūstama)","Nepiemērots apmales augstums iekāpšanai un izkāpšanai","Nav nojumes vai sola","Kustības saraksts nav sasniedzams vai salasāms","Nenotīrīts sniegs","Apledojis vai slidens segums"]},{"grupa":"Transports un stāvvietas","nos":"Sabiedriskais transports","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\">\u003crect x=\"1.4\" y=\"6\" width=\"24.4\" height=\"17\" rx=\"3\" fill=\"#f4f6f9\" stroke=\"#1f2937\" stroke-width=\"1.5\"/>\u003cpath d=\"M14.4 9h4.4v7.8h-4.4zM20.4 9h3.4v13.6h-3.4z\" fill=\"#9cc3e6\" stroke=\"#1f2937\" stroke-width=\"1\"/>\u003crect x=\"3.6\" y=\"8.6\" width=\"8.8\" height=\"8.8\" rx=\"1.4\" fill=\"#1d3f9e\"/>\u003cg transform=\"translate(3.6 8.8) scale(0.3583)\">\u003ccircle cx=\"10\" cy=\"3.2\" r=\"2.5\" fill=\"#fff\"/>\u003cpath d=\"M10 7V14H16.6L19 19.6\" stroke=\"#fff\" stroke-width=\"2.7\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003cpath d=\"M10 10.2H15.4\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\u003cpath d=\"M6.22 11.82A6.2 6.2 0 1 0 16.22 18.82\" stroke=\"#fff\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/>\u003c/g>\u003cpath d=\"M23.8 22.8L31 28.4\" stroke=\"#1f2937\" stroke-width=\"2\" stroke-linecap=\"round\"/>\u003ccircle cx=\"7\" cy=\"23.4\" r=\"2.8\" fill=\"#1f2937\"/>\u003ccircle cx=\"7\" cy=\"23.4\" r=\"1\" fill=\"#fff\"/>\u003cpath d=\"M1 28.8h30\" stroke=\"#1f2937\" stroke-width=\"1.2\"/>\u003c/svg>","bg":"#eef6e0","line":"#7a9a3a","problemas":["Panduss vai pacēlājs nedarbojas","Transports apstājās pārāk tālu no apmales","Netika nodrošināta droša ratiņkrēsla nostiprināšana (tikai starppilsētu autobusos)","Nav iespējams piesprādzēties","Nedarbojas skaņas paziņojumi vai ekrāns"]},{"grupa":"Ēkas un piekļuve","nos":"Ieeja ēkā un uzbrauktuves","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\">\u003crect x=\"11.5\" y=\"2.5\" width=\"19\" height=\"25.5\" rx=\"1\" fill=\"#efe2d3\" stroke=\"#5a3e22\" stroke-width=\"1.5\"/>\u003crect x=\"17.5\" y=\"10.5\" width=\"8.4\" height=\"17.5\" fill=\"#9a6a40\" stroke=\"#3f2a15\" stroke-width=\"1.2\"/>\u003ccircle cx=\"23.8\" cy=\"19.6\" r=\"1\" fill=\"#fff\"/>\u003crect x=\"19.2\" y=\"4.6\" width=\"5\" height=\"5\" rx=\".8\" fill=\"#1d3f9e\"/>\u003cg transform=\"translate(19.2 4.7) scale(0.2042)\">\u003ccircle cx=\"10\" cy=\"3.2\" r=\"2.5\" fill=\"#fff\"/>\u003cpath d=\"M10 7V14H16.6L19 19.6\" stroke=\"#fff\" stroke-width=\"2.7\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003cpath d=\"M10 10.2H15.4\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\u003cpath d=\"M6.22 11.82A6.2 6.2 0 1 0 16.22 18.82\" stroke=\"#fff\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/>\u003c/g>\u003cpath d=\"M1 30.6L17.5 27.4V30.6z\" fill=\"#5a3e22\"/>\u003cpath d=\"M2 25.6L16.6 22.8\" stroke=\"#3f2a15\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>\u003cpath d=\"M5 25v4.8M12.6 23.6v4.8\" stroke=\"#3f2a15\" stroke-width=\"1.2\" stroke-linecap=\"round\"/>\u003crect x=\"1\" y=\"30\" width=\"30\" height=\"1.8\" fill=\"#3f2a15\"/>\u003c/svg>","bg":"#f3ebe3","line":"#bf9a78","problemas":["Ēkā nevar iekļūt, neizmantojot pakāpienus","Pārāk stāva vai šaura uzbrauktuve","Uzbrauktuve ir slidena","Smagas, grūti atveramas durvis","Pārāk augsts durvju slieksnis","Nenotīrīts sniegs vai apledojis"]},{"grupa":"Ēkas un piekļuve","nos":"Kāpnes","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M1 31v-7h7.5v-7H16v-7h7.5V3H31v28z\" fill=\"#b3a7e0\" stroke=\"#3b2f7a\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/>\u003cpath d=\"M2 16.6L23.6 1.4\" stroke=\"#3b2f7a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\u003cpath d=\"M6 13.8V23.6M13.5 8.5V16.6M21 3.2V9.6\" stroke=\"#3b2f7a\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>\u003c/svg>","bg":"#ece8f8","line":"#9a8bd0","problemas":["Nav margu vai tās ir bojātas","Pārāk augsti vai nevienādi pakāpieni","Nav kontrastējoša pakāpienu marķējuma","Kāpņu sākumā vai beigās nav nekāda apzīmējuma","Apledojis vai slidens segums"]},{"grupa":"Ēkas un piekļuve","nos":"Lifts un pacēlājs","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\">\u003crect x=\"1.5\" y=\"1.5\" width=\"29\" height=\"29\" rx=\"4\" fill=\"#fff\" stroke=\"#1f2937\" stroke-width=\"1.5\"/>\u003cpath d=\"M9.4 9.2L12.4 4.8L15.4 9.2zM16.6 4.8L19.6 9.2L22.6 4.8z\" fill=\"#1f2937\"/>\u003crect x=\"6.5\" y=\"11.4\" width=\"19\" height=\"16.4\" fill=\"#8fc0e0\" stroke=\"#1f2937\" stroke-width=\"1.3\"/>\u003cpath d=\"M16 11.4v16.4\" stroke=\"#1f2937\" stroke-width=\"1.3\"/>\u003c/svg>","bg":"#e6f1f8","line":"#6aa3c8","problemas":["Nav lifta vai pacēlāja","Nedarbojas","Aizslēgts vai nepieciešama atslēga","Pārāk mazs ratiņkrēslam","Vadības vai izsaukšanas pogas nav sasniedzamas","Nav skaņas paziņojumu"]},{"grupa":"Ēkas un piekļuve","nos":"Tualete","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\">\u003crect x=\"1\" y=\"1\" width=\"30\" height=\"30\" rx=\"4\" fill=\"#1d3f9e\"/>\u003cg transform=\"translate(1.2 8) scale(0.6667)\">\u003ccircle cx=\"10\" cy=\"3.2\" r=\"2.5\" fill=\"#fff\"/>\u003cpath d=\"M10 7V14H16.6L19 19.6\" stroke=\"#fff\" stroke-width=\"2.7\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003cpath d=\"M10 10.2H15.4\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\u003cpath d=\"M6.22 11.82A6.2 6.2 0 1 0 16.22 18.82\" stroke=\"#fff\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/>\u003c/g>\u003ctext x=\"24.6\" y=\"19.4\" font-family=\"Arial,Helvetica,sans-serif\" font-weight=\"700\" font-size=\"8.6\" fill=\"#fff\" text-anchor=\"middle\">WC\u003c/text>\u003c/svg>","bg":"#e0f4f4","line":"#5aa8a8","problemas":["Nav pielāgotas tualetes","Aizslēgta vai jāprasa atslēga","Izmantota kā noliktava","Nepietiek vietas, lai pārvietotos ratiņkrēslā","Nav vai ir bojāti atbalsta rokturi","Trauksmes poga vai aukla nav sasniedzama vai nedarbojas"]},{"grupa":"Cits","nos":"Cita pieejamības problēma","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\">\u003cpath d=\"M5 3.5h22A3 3 0 0 1 30 6.5v13a3 3 0 0 1-3 3H14.5L8 28v-5.5H5a3 3 0 0 1-3-3v-13a3 3 0 0 1 3-3z\" fill=\"#fff\" stroke=\"#1f2937\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/>\u003ccircle cx=\"10\" cy=\"13\" r=\"1.9\" fill=\"#1f2937\"/>\u003ccircle cx=\"16\" cy=\"13\" r=\"1.9\" fill=\"#1f2937\"/>\u003ccircle cx=\"22\" cy=\"13\" r=\"1.9\" fill=\"#1f2937\"/>\u003c/svg>","bg":"#eef0f3","line":"#8a93a3","problemas":[]}],"whatsapp":"+371 22025922","maxFoto":5};
   function sutit(d, ok, fail) {
     fetch(API, { method: 'POST', body: JSON.stringify(d) })
       .then(function (r) { return r.json(); })
@@ -686,7 +712,7 @@ radit();
         var jauns = JSON.stringify(c);
         if (jauns === lietots) return;
         // Pārlādē tikai tad, ja cilvēks vēl neko nav izvēlējies un jaunais ir saglabājies
-        var neskarts = !document.querySelector('.tile[aria-pressed="true"]') &&
+        var neskarts = !document.querySelector('.tile[aria-checked="true"]') &&
           !document.querySelector('.step').classList.contains('hidden');
         var k = nolasit();
         if (neskarts && k && JSON.stringify(k) === jauns) location.reload();
