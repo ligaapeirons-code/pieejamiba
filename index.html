@@ -109,6 +109,12 @@
   .bottombar .err{margin:0 0 6px}
   .bottombar .err:empty{min-height:0;margin:0}
   .bottombar .nav{margin-top:0}
+  /* Iesniegšanas gaidīšana */
+  .wait{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;color:var(--accent);margin:0 0 8px}
+  .wait::before{content:"";width:20px;height:20px;border-radius:50%;border:3px solid var(--accent-soft);border-top-color:var(--accent);animation:griezt .8s linear infinite;flex:none}
+  .wait.hidden{display:none}
+  @keyframes griezt{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.wait::before{animation-duration:2.5s}}
   /* ===== Pieejamība vājredzīgiem ===== */
   .a11y{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:14px}
   .a11y .lbl{font-size:.95rem;color:var(--muted);font-weight:600}
@@ -219,6 +225,7 @@
 
     <div class="bottombar">
     <p class="err" id="err" role="alert"></p>
+    <p class="wait hidden" id="wait" role="status">Lūdzu, uzgaidiet… pieteikums tiek iesniegts.</p>
     <div class="nav">
       <button type="button" class="btn sec hidden" id="back">← Atpakaļ</button>
       <button type="button" class="btn pri" id="next">Tālāk →</button>
@@ -377,7 +384,7 @@ function vietaTeksts(){
   return v.includes(g) ? v : (v ? `${v} (${g})` : g);
 }
 
-// Foto: saspiež līdz ~1600px, lai ātri nosūtās
+// Foto: saspiež līdz ~1280px, lai ātri nosūtās
 $('#maxFoto').textContent = MAX_FOTO;
 $('#foto').onchange = async e => {
   for (const file of e.target.files) {
@@ -391,12 +398,12 @@ function saspiest(file){
   return new Promise(res => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => {
-      const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const s = Math.min(1, 1280 / Math.max(img.width, img.height));
       const cv = document.createElement('canvas');
       cv.width = Math.round(img.width*s); cv.height = Math.round(img.height*s);
       cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
       URL.revokeObjectURL(url);
-      res({ dataUrl: cv.toDataURL('image/jpeg', 0.82) });
+      res({ dataUrl: cv.toDataURL('image/jpeg', 0.8) });
     };
     img.onerror = () => res(null);
     img.src = url;
@@ -470,8 +477,8 @@ function iesniegt(){
     kontakts: $('#kontakts').value.trim(),
     foto: foto,
   };
-  const btn = $('#next'); btn.disabled = true;
-  btn.textContent = foto.length ? 'Sūta foto…' : 'Sūta…';
+  const btn = $('#next'); btn.disabled = true; $('#back').disabled = true;
+  btn.textContent = 'Iesniedz…'; $('#err').textContent = ''; $('#wait').classList.remove('hidden');
 
   const pabeigts = res => {
     $('#f').classList.add('hidden'); document.querySelector('.progress').classList.add('hidden');
@@ -494,7 +501,7 @@ function iesniegt(){
   if (window.google && google.script && google.script.run) {
     google.script.run
       .withSuccessHandler(pabeigts)
-      .withFailureHandler(err => { btn.disabled = false; btn.textContent = 'Iesniegt ✓';
+      .withFailureHandler(err => { btn.disabled = false; btn.textContent = 'Iesniegt ✓'; $('#back').disabled = false; $('#wait').classList.add('hidden');
         $('#err').textContent = 'Neizdevās nosūtīt. Mēģini vēlreiz. (' + err.message + ')'; })
       .iesniegt(dati);
   } else {
