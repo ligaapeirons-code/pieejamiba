@@ -26,9 +26,12 @@
   .hint{color:var(--muted);font-size:.95rem;margin:0 0 16px}
   label.f{display:block;font-weight:600;margin:14px 0 6px}
   label.f .req{color:var(--err)}
-  input[type=text],input[type=date]{width:100%;padding:12px 14px;font:inherit;
-    border:1.5px solid var(--line);border-radius:10px;background:#fff}
-  input:focus-visible,button:focus-visible{outline:3px solid #9cc0e8;outline-offset:2px}
+  input[type=text],input[type=date],textarea{width:100%;padding:12px 14px;font:inherit;
+    border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--text)}
+  textarea{min-height:110px;resize:vertical}
+  input:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #9cc0e8;outline-offset:2px}
+  .grupa h3{font-size:1rem;margin:20px 0 8px;color:var(--muted)}
+  .grupa:first-child h3{margin-top:4px}
   .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
   .tile{border:2px solid transparent;border-radius:14px;padding:16px 10px;cursor:pointer;
     text-align:center;font:inherit;font-weight:600;color:var(--text);
@@ -39,10 +42,16 @@
   .tile[aria-pressed=true]::after{content:"✓";position:absolute;top:8px;right:10px;
     width:22px;height:22px;border-radius:50%;background:var(--tline);color:#fff;font-size:.8rem;line-height:22px}
   .cat{border-left:6px solid var(--tline);background:linear-gradient(90deg,var(--tbg),#fff 40%)}
-  .opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer}
+  .opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:48px}
   .opt:hover{background:#f3f5f9}
-  .opt input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+  .opt input{width:26px;height:26px;accent-color:var(--accent);flex:none}
   .other{margin:4px 0 0 46px;display:none}
+  .gps{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font:inherit;font-weight:600;
+    padding:14px;border-radius:12px;border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent);cursor:pointer}
+  .gps:disabled{opacity:.7;cursor:wait}
+  .gpsinfo{font-size:.9rem;color:var(--muted);margin:8px 0 0;min-height:1.2em}
+  .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.9rem;margin:16px 0 0}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
   .seg{display:flex;flex-wrap:wrap;gap:8px}
   .seg label{flex:1;min-width:120px}
   .seg input{position:absolute;opacity:0}
@@ -80,7 +89,7 @@
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   html,body{max-width:100%;overflow-x:hidden}
   button,label,.tile{-webkit-tap-highlight-color:transparent}
-  .wrap,.card,input{max-width:100%;min-width:0}
+  .wrap,.card,input,textarea{max-width:100%;min-width:0}
   h1,h2,.opt,.tile{overflow-wrap:anywhere}
   @media (max-width:560px){
     body{font-size:16px}
@@ -105,8 +114,6 @@
   .a11y .lbl{font-size:.95rem;color:var(--muted);font-weight:600}
   .a11y button{font:inherit;font-weight:700;min-width:48px;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);cursor:pointer}
   .a11y button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
-  .opt{min-height:48px}
-  .opt input{width:26px;height:26px}
   /* Augsts kontrasts */
   html.hc{--bg:#fff;--card:#fff;--text:#000;--muted:#000;--line:#000;--accent:#0033a0;--accent-soft:#ffeb3b;--err:#b00000}
   html.hc .card{border:2px solid #000;box-shadow:none}
@@ -114,7 +121,8 @@
   html.hc .tile[aria-pressed=true]{background:#ffeb3b !important;box-shadow:0 0 0 3px #000}
   html.hc .tile[aria-pressed=true]::after{background:#000}
   html.hc .cat{background:#fff !important;border-left-color:#000}
-  html.hc input[type=text]{border:2px solid #000}
+  html.hc input[type=text],html.hc textarea{border:2px solid #000}
+  html.hc .gps{border-color:#000;background:#ffeb3b;color:#000}
   html.hc .seg span{border:2px solid #000}
   html.hc .seg input:checked+span{background:#ffeb3b;color:#000}
   html.hc .opt:hover{background:#ffeb3b}
@@ -140,46 +148,40 @@
     <p>Paldies, ka palīdzi padarīt pilsētu pieejamāku!</p>
   </header>
 
-  <div class="progress" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <div class="progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   <div class="steplabel" id="steplabel" aria-live="polite"></div>
 
   <form id="f" novalidate>
-    <!-- 1. solis -->
-    <section class="step" data-title="Pamatinformācija">
-      <div class="card">
-        <h2>📍 Kas un kur?</h2>
-        <label class="f" for="vards">Pieteicēja vārds <span class="req">*</span></label>
-        <input type="text" id="vards" autocomplete="given-name">
-        <label class="f" for="vieta">Atrašanās vieta <span class="req">*</span></label>
-        <input type="text" id="vieta" placeholder="Piem., Brīvības iela 100, pie veikala">
-      </div>
-    </section>
-
-    <!-- 2. solis -->
-    <section class="step hidden" data-title="Kategorijas">
+    <!-- 1. solis: kategorija -->
+    <section class="step" data-title="Kategorija">
       <div class="card">
         <h2>Kur ir problēma?</h2>
-        <p class="hint">Izvēlies vienu vai vairākas kategorijas.</p>
-        <div class="tiles" id="tiles"></div>
+        <p class="hint">Izvēlies kategoriju. Ja vajag, vari izvēlēties vairākas.</p>
+        <div id="grupas"></div>
       </div>
     </section>
 
-    <!-- 3. solis -->
+    <!-- 2. solis: problēmas -->
     <section class="step hidden" data-title="Problēmas">
-      <p class="hint">Atzīmē, kas tieši nav kārtībā.</p>
+      <p class="hint">Atzīmē, kas tieši nav kārtībā. Ja sarakstā nav, izvēlies "Cits" un apraksti.</p>
       <div id="cats"></div>
     </section>
 
-    <!-- 4. solis -->
-    <section class="step hidden" data-title="Steidzamība, foto un kontakti">
+    <!-- 3. solis: atrašanās vieta -->
+    <section class="step hidden" data-title="Atrašanās vieta">
       <div class="card">
-        <h2>⚠️ Vai tas ir steidzami?</h2>
-        <p class="hint">Steidzami ir tad, ja problēma tieši tagad apdraud drošību vai neļauj pārvietoties.</p>
-        <div class="seg" role="radiogroup">
-          <label><input type="radio" name="steidzami" value="Jā"><span>Jā, steidzami</span></label>
-          <label><input type="radio" name="steidzami" value="Nē"><span>Nē</span></label>
-        </div>
+        <h2>📍 Kur tas ir?</h2>
+        <p class="hint">Izmanto savu atrašanās vietu vai ieraksti adresi.</p>
+        <button type="button" class="gps" id="gpsBtn">📍 Izmantot manu atrašanās vietu</button>
+        <p class="gpsinfo" id="gpsInfo" aria-live="polite"></p>
+        <div class="or">vai</div>
+        <label class="f" for="vieta">Adrese vai vietas apraksts <span class="req">*</span></label>
+        <input type="text" id="vieta" autocomplete="street-address" placeholder="Piem., Brīvības iela 100, pie veikala">
       </div>
+    </section>
+
+    <!-- 4. solis: foto un komentārs -->
+    <section class="step hidden" data-title="Foto un komentārs">
       <div class="card">
         <h2>📷 Foto <span style="font-weight:400;color:var(--muted)">(nav obligāti)</span></h2>
         <p class="hint">Vari pievienot līdz <span id="maxFoto"></span> foto.</p>
@@ -188,10 +190,30 @@
         <div class="thumbs" id="thumbs"></div>
       </div>
       <div class="card">
+        <h2>💬 Komentārs <span style="font-weight:400;color:var(--muted)">(nav obligāti)</span></h2>
+        <p class="hint">Ja vēlies, apraksti sīkāk, kas notika vai kas būtu jāuzlabo.</p>
+        <label class="sr" for="komentars">Komentārs</label>
+        <textarea id="komentars" placeholder="Piem., apmale ir apmēram 15 cm augsta, ar ratiņkrēslu nevar uzbraukt."></textarea>
+      </div>
+    </section>
+
+    <!-- 5. solis: steidzamība un kontakti -->
+    <section class="step hidden" data-title="Steidzamība un kontakti">
+      <div class="card">
+        <h2>⚠️ Vai tas ir steidzami?</h2>
+        <p class="hint">Steidzami ir tad, ja problēma tieši tagad apdraud drošību vai neļauj pārvietoties. Steidzamos gadījumos pēc iesniegšanas varēsi uzreiz uzrakstīt Apeironam WhatsApp.</p>
+        <div class="seg" role="radiogroup">
+          <label><input type="radio" name="steidzami" value="Jā"><span>Jā, steidzami</span></label>
+          <label><input type="radio" name="steidzami" value="Nē"><span>Nē</span></label>
+        </div>
+      </div>
+      <div class="card">
         <h2>📞 Kontaktinformācija <span style="font-weight:400;color:var(--muted)">(obligāti)</span></h2>
         <p class="hint">Lai varam ar tevi sazināties, ja pieteikumā kaut kas būs jāprecizē. Tavu kontaktinformāciju redzēs tikai pieteikumu apstrādātāji, un nevienam citam tā netiks nodota.</p>
-        <label class="f" for="kontakts">E-pasts vai tālrunis</label>
-        <input type="text" id="kontakts" required placeholder="Piem., vards@epasts.lv vai 20000000">
+        <label class="f" for="vards">Vārds <span class="req">*</span></label>
+        <input type="text" id="vards" autocomplete="given-name">
+        <label class="f" for="kontakts">E-pasts vai tālrunis <span class="req">*</span></label>
+        <input type="text" id="kontakts" required autocomplete="email" placeholder="Piem., vards@epasts.lv vai 20000000">
       </div>
     </section>
 
@@ -241,10 +263,19 @@ const $ = s => document.querySelector(s);
   setHC(hc ? hc === '1' : !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches));
 })();
 const steps = [...document.querySelectorAll('.step')];
-let cur = 0, izveletas = new Set(), foto = [];
+let cur = 0, izveletas = new Set(), foto = [], gps = null;
 
-// Kategoriju flīzes
-KATEGORIJAS.forEach((k,i) => {
+// Kategoriju flīzes, sagrupētas
+const grupas = {};
+KATEGORIJAS.forEach((k, i) => {
+  const g = k.grupa || 'Citas';
+  if (!grupas[g]) {
+    const d = document.createElement('div');
+    d.className = 'grupa';
+    d.innerHTML = `<h3>${g}</h3><div class="tiles"></div>`;
+    $('#grupas').appendChild(d);
+    grupas[g] = d.querySelector('.tiles');
+  }
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'tile'; b.setAttribute('aria-pressed','false');
   b.style.setProperty('--tbg', k.bg); b.style.setProperty('--tline', k.line);
@@ -254,7 +285,7 @@ KATEGORIJAS.forEach((k,i) => {
     b.setAttribute('aria-pressed', izveletas.has(i));
     $('#err').textContent = '';
   };
-  $('#tiles').appendChild(b);
+  grupas[g].appendChild(b);
 });
 
 // Problēmu kartītes tikai izvēlētajām kategorijām
@@ -263,22 +294,34 @@ function zimetProblemas(){
   $('#cats').innerHTML = '';
   [...izveletas].sort((a,b)=>a-b).forEach(i => {
     const k = KATEGORIJAS[i];
+    const tikaiTeksts = !k.problemas || !k.problemas.length;
     const c = document.createElement('div');
     c.className = 'card cat'; c.dataset.i = i;
     c.style.setProperty('--tbg', k.bg); c.style.setProperty('--tline', k.line);
-    c.innerHTML = `<h2>${k.ikona} ${k.nos}</h2>` +
-      k.problemas.map(p => `<label class="opt"><input type="checkbox" value="${p}"> ${p}</label>`).join('') +
-      `<label class="opt"><input type="checkbox" value="__cits"> Cits</label>
-       <input type="text" class="other" placeholder="Apraksti problēmu" aria-label="Cita problēma: ${k.nos}">`;
-    const cits = c.querySelector('[value=__cits]'), txt = c.querySelector('.other');
-    cits.onchange = () => { txt.style.display = cits.checked ? 'block' : 'none'; if (cits.checked) txt.focus(); };
+    if (tikaiTeksts) {
+      // "Cita pieejamības problēma": tikai brīvs teksts
+      c.innerHTML = `<h2>${k.ikona} ${k.nos}</h2>
+        <p class="hint">Apraksti problēmu saviem vārdiem.</p>
+        <input type="checkbox" value="__cits" checked hidden>
+        <textarea class="other" style="display:block;margin:0" aria-label="Apraksti problēmu: ${k.nos}"></textarea>`;
+    } else {
+      c.innerHTML = `<h2>${k.ikona} ${k.nos}</h2>` +
+        k.problemas.map(p => `<label class="opt"><input type="checkbox" value="${p}"> ${p}</label>`).join('') +
+        `<label class="opt"><input type="checkbox" value="__cits"> Cits</label>
+         <input type="text" class="other" placeholder="Apraksti problēmu" aria-label="Cita problēma: ${k.nos}">`;
+      const cits = c.querySelector('[value=__cits]'), txt = c.querySelector('.other');
+      cits.onchange = () => { txt.style.display = cits.checked ? 'block' : 'none'; if (cits.checked) txt.focus(); };
+    }
     // atjauno jau atzīmēto, ja atgriežas
     const old = prev[k.nos];
-    if (old) c.querySelectorAll('input[type=checkbox]').forEach(cb => {
-      if (old.includes(cb.value)) cb.checked = true;
-      const o = old.find(x => x.startsWith('Cits: '));
-      if (cb.value === '__cits' && o) { cb.checked = true; txt.value = o.slice(6); txt.style.display='block'; }
-    });
+    if (old) {
+      const txt = c.querySelector('.other');
+      c.querySelectorAll('input[type=checkbox]').forEach(cb => {
+        if (old.includes(cb.value)) cb.checked = true;
+        const o = old.find(x => x.startsWith('Cits: '));
+        if (cb.value === '__cits' && o) { cb.checked = true; txt.value = o.slice(6); txt.style.display = 'block'; }
+      });
+    }
     $('#cats').appendChild(c);
   });
 }
@@ -299,6 +342,40 @@ function savaktProblemas(raw){
 }
 
 const val = n => (document.querySelector(`input[name=${n}]:checked`)||{}).value || '';
+
+// Atrašanās vieta ar GPS: koordinātas + adrese (OpenStreetMap), ja izdodas
+$('#gpsBtn').onclick = () => {
+  const btn = $('#gpsBtn'), info = $('#gpsInfo');
+  if (!navigator.geolocation) { info.textContent = 'Šī ierīce neļauj noteikt atrašanās vietu. Lūdzu, ieraksti adresi.'; return; }
+  btn.disabled = true; info.textContent = 'Nosaku atrašanās vietu…';
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const lat = pos.coords.latitude.toFixed(6), lon = pos.coords.longitude.toFixed(6);
+    gps = { lat, lon };
+    let adrese = '';
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=lv&lat=${lat}&lon=${lon}`);
+      const j = await r.json(), a = j.address || {};
+      const iela = [a.road || a.pedestrian || a.footway || a.square, a.house_number].filter(Boolean).join(' ');
+      adrese = [iela, a.city || a.town || a.village || a.municipality].filter(Boolean).join(', ');
+    } catch (e) {}
+    $('#vieta').value = adrese || `GPS ${lat}, ${lon}`;
+    info.textContent = adrese
+      ? `Atrasts: ${adrese}. Vari to precizēt, piem., „pie veikala ieejas”.`
+      : 'Atrašanās vieta saglabāta. Ja vari, pieraksti arī adresi vai orientieri.';
+    btn.disabled = false; $('#err').textContent = '';
+  }, err => {
+    btn.disabled = false;
+    info.textContent = err.code === 1
+      ? 'Atrašanās vietas izmantošana nav atļauta. Lūdzu, ieraksti adresi.'
+      : 'Neizdevās noteikt atrašanās vietu. Lūdzu, ieraksti adresi.';
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+};
+function vietaTeksts(){
+  const v = $('#vieta').value.trim();
+  if (!gps) return v;
+  const g = `GPS ${gps.lat}, ${gps.lon}`;
+  return v.includes(g) ? v : (v ? `${v} (${g})` : g);
+}
 
 // Foto: saspiež līdz ~1600px, lai ātri nosūtās
 $('#maxFoto').textContent = MAX_FOTO;
@@ -337,26 +414,24 @@ function zimetFoto(){
 
 // Pārbaudes katram solim
 function parbaudit(){
-  if (cur === 0) {
-    if (!$('#vards').value.trim()) return 'Lūdzu, ieraksti savu vārdu.';
-    if (!$('#vieta').value.trim()) return 'Lūdzu, norādi atrašanās vietu.';
-  }
-  if (cur === 1 && !izveletas.size) return 'Izvēlies vismaz vienu kategoriju.';
-  if (cur === 2) {
+  if (cur === 0 && !izveletas.size) return 'Izvēlies vismaz vienu kategoriju.';
+  if (cur === 1) {
     const p = savaktProblemas(true);
     for (const i of izveletas) {
       const k = KATEGORIJAS[i].nos;
       if (!p[k]) return `Atzīmē vismaz vienu problēmu kategorijā "${k}".`;
-      if (p[k].includes('Cits: ')) return `Apraksti "Cits" problēmu kategorijā "${k}".`;
+      if (p[k].includes('Cits: ')) return `Apraksti problēmu kategorijā "${k}".`;
     }
   }
-  if (cur === 3) {
+  if (cur === 2 && !$('#vieta').value.trim() && !gps) return 'Lūdzu, norādi atrašanās vietu: izmanto GPS vai ieraksti adresi.';
+  if (cur === 4) {
     if (!val('steidzami')) return 'Atbildi, vai problēma ir steidzama.';
+    if (!$('#vards').value.trim()) return 'Lūdzu, ieraksti savu vārdu.';
     const kon = $('#kontakts').value.trim();
     const irEpasts = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(kon);
     const irTalrunis = /^[\d\s+()\-]+$/.test(kon) && kon.replace(/\D/g, '').length >= 7;
     if (!kon) return 'Lūdzu, norādi e-pastu vai tālruni, lai varam sazināties, ja būs kas jāprecizē.';
-      if (!irEpasts && !irTalrunis) return 'Ieraksti derīgu e-pasta adresi vai tālruņa numuru.';
+    if (!irEpasts && !irTalrunis) return 'Ieraksti derīgu e-pasta adresi vai tālruņa numuru.';
   }
   return '';
 }
@@ -369,18 +444,18 @@ function radit(){
   $('#next').textContent = cur === steps.length-1 ? 'Iesniegt ✓' : 'Tālāk →';
   $('#err').textContent = '';
   // Pārejot uz citu soli, ritina līdz soļu joslai (ne pašā augšā); pirmajā ielādē paliek augšā
-    if (window.__raditInit) {
-      const pr = document.querySelector('.progress');
-      try { pr.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) { window.scrollTo(0, pr.offsetTop); }
-    }
-    window.__raditInit = true;
+  if (window.__raditInit) {
+    const pr = document.querySelector('.progress');
+    try { pr.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) { window.scrollTo(0, pr.offsetTop); }
+  }
+  window.__raditInit = true;
 }
 
 $('#back').onclick = () => { cur--; radit(); };
 $('#next').onclick = () => {
   const e = parbaudit();
   if (e) { $('#err').textContent = e; return; }
-  if (cur === 1) zimetProblemas();
+  if (cur === 0) zimetProblemas();
   if (cur < steps.length-1) { cur++; radit(); return; }
   iesniegt();
 };
@@ -388,8 +463,9 @@ $('#next').onclick = () => {
 function iesniegt(){
   const dati = {
     vards: $('#vards').value.trim(),
-    vieta: $('#vieta').value.trim(),
+    vieta: vietaTeksts(),
     problemas: savaktProblemas(false),
+    komentars: $('#komentars').value.trim(),
     steidzami: val('steidzami'),
     kontakts: $('#kontakts').value.trim(),
     foto: foto,
@@ -401,12 +477,13 @@ function iesniegt(){
     $('#f').classList.add('hidden'); document.querySelector('.progress').classList.add('hidden');
     $('#steplabel').classList.add('hidden'); $('#done').classList.remove('hidden');
     $('#doneId').textContent = res.id;
-      try { document.body.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) {}
+    try { document.body.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) {}
     if (dati.steidzami === 'Jā') {
       $('#doneSteidz').classList.remove('hidden');
       if (APEIRONA_WHATSAPP) {
         const teksts = [`Steidzams pieteikums ${res.id}`, `Vieta: ${dati.vieta}`]
           .concat(Object.keys(dati.problemas).map(k => `${k}: ${dati.problemas[k].join(', ')}`))
+          .concat(dati.komentars ? [`Komentārs: ${dati.komentars}`] : [])
           .concat(dati.kontakts ? [`Kontakts: ${dati.vards}, ${dati.kontakts}`] : []).join('\n');
         $('#waBtn').href = 'https://wa.me/' + APEIRONA_WHATSAPP.replace(/\D/g, '') + '?text=' + encodeURIComponent(teksts);
         $('#waBtn').classList.remove('hidden');
