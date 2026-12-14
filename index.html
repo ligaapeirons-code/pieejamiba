@@ -100,6 +100,8 @@
   .err{color:var(--err);font-weight:600;min-height:1.5em;margin:6px 0 0}
   .done{text-align:center;padding:36px 22px}
   .done .big{font-size:3rem}
+  .doneBtns{display:flex;flex-direction:column;gap:10px;max-width:340px;margin:8px auto 0}
+  .doneBtns .btn{margin:0;width:100%}
   .demo{background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-size:.9rem;margin-top:16px;text-align:left}
   .demo pre{white-space:pre-wrap;font-size:.8rem;margin:6px 0 0}
 
@@ -241,8 +243,8 @@
         <h2 id="steidzH"><span aria-hidden="true">⚠️</span> Vai tas ir steidzami?</h2>
         <p class="hint">Steidzami ir tad, ja problēma tieši tagad apdraud drošību vai neļauj pārvietoties. Steidzamos gadījumos pēc iesniegšanas varēsi uzreiz uzrakstīt Apeironam WhatsApp.</p>
         <div class="seg" role="radiogroup" aria-labelledby="steidzH">
-          <label><input type="radio" name="steidzami" value="Jā"><span>Jā, steidzami</span></label>
-          <label><input type="radio" name="steidzami" value="Nē"><span>Nē</span></label>
+          <label for="stJa"><input type="radio" id="stJa" name="steidzami" value="Jā" aria-labelledby="stJaT"><span id="stJaT">Jā, steidzami</span></label>
+          <label for="stNe"><input type="radio" id="stNe" name="steidzami" value="Nē" checked aria-labelledby="stNeT"><span id="stNeT">Nē</span></label>
         </div>
       </div>
       <div class="card">
@@ -274,7 +276,10 @@
       <span aria-hidden="true">⚠️</span> Pieteikums ir steidzams, tāpēc ziņo arī <b>Apeirona info tālrunim WhatsApp</b>.
       <br><a class="wa-btn hidden" id="waBtn" target="_blank" rel="noopener">Atvērt WhatsApp<span class="srtext"> (atveras jaunā cilnē)</span></a>
     </div>
-    <button class="btn pri" style="margin:0 auto" onclick="location.reload()">Pieteikt vēl vienu</button>
+    <div class="doneBtns">
+      <button type="button" class="btn pri" id="velViens">Pieteikt vēl vienu problēmu</button>
+      <button type="button" class="btn sec" id="aizvert">Aizvērt</button>
+    </div>
     <div id="demo"></div>
   </div>
 </main>
@@ -333,8 +338,8 @@ function zimetProblemas(){
         <textarea class="other" style="display:block;margin:0" aria-label="Apraksti problēmu: ${k.nos}"></textarea>`;
     } else {
       c.innerHTML = `<h2 id="kh${i}"><span aria-hidden="true">${k.ikona}</span> ${k.nos}</h2>` +
-        k.problemas.map(p => `<label class="opt"><input type="checkbox" value="${p}"> ${p}</label>`).join('') +
-        `<label class="opt"><input type="checkbox" value="__cits"> Cits</label>
+        k.problemas.map((p, j) => `<label class="opt" for="p${i}_${j}"><input type="checkbox" id="p${i}_${j}" value="${p}" aria-labelledby="p${i}_${j}t"><span id="p${i}_${j}t">${p}</span></label>`).join('') +
+        `<label class="opt" for="p${i}_c"><input type="checkbox" id="p${i}_c" value="__cits" aria-labelledby="p${i}_ct"><span id="p${i}_ct">Cits</span></label>
          <input type="text" class="other" placeholder="Apraksti problēmu" aria-label="Cita problēma: ${k.nos}">`;
       const cits = c.querySelector('[value=__cits]'), txt = c.querySelector('.other');
       cits.onchange = () => { txt.style.display = cits.checked ? 'block' : 'none'; };
@@ -580,12 +585,24 @@ function radit(){
   window.__raditInit = true;
 }
 
-$('#back').onclick = () => { cur--; radit(); };
+// Telefona "atpakaļ" poga iet uz iepriekšējo soli, nevis aizver formu
+let iesniegts = false;
+const vesture = fn => { try { fn(); } catch (e) {} };
+vesture(() => history.replaceState({ solis: 0 }, ''));
+window.addEventListener('popstate', e => {
+  if (iesniegts || $('#next').disabled) return;
+  const s = e.state && typeof e.state.solis === 'number' ? e.state.solis : 0;
+  if (s < cur) { cur = s; radit(); }
+});
+$('#back').onclick = () => {
+  if (history.state && history.state.solis === cur && cur > 0) history.back();
+  else { cur--; radit(); }
+};
 $('#next').onclick = () => {
   const e = parbaudit();
   if (e) { kluda(e, kludasLauks); return; }
   if (cur === 0) zimetProblemas();
-  if (cur < steps.length-1) { cur++; radit(); return; }
+  if (cur < steps.length-1) { cur++; vesture(() => history.pushState({ solis: cur }, '')); radit(); return; }
   iesniegt();
 };
 
@@ -605,6 +622,8 @@ function iesniegt(){
   btn.textContent = 'Iesniedz…'; $('#err').textContent = ''; $('#wait').classList.remove('hidden');
 
   const pabeigts = res => {
+    // Pēc iesniegšanas "atpakaļ" vairs neatgriež formā (lai neiesniegtu atkārtoti), bet aizved prom no lapas
+    iesniegts = true; const n = cur; if (n > 0) vesture(() => history.go(-n));
     $('#f').classList.add('hidden'); document.querySelector('.progress').classList.add('hidden');
     $('#steplabel').classList.add('hidden'); $('#done').classList.remove('hidden');
     $('#doneId').textContent = res.id;
@@ -659,6 +678,14 @@ function sutitFoto(res, faili, vards){
     })
     .pievienotFotoPieteikumam({ id: res.id, tok: res.tok, vards: vards, foto: faili });
 }
+
+// Beigu ekrāna pogas
+$('#velViens').onclick = () => location.reload();
+$('#aizvert').onclick = () => {
+  try { window.close(); } catch (e) {}
+  // Ja pārlūks neļauj aizvērt cilni, atver sākumlapu
+  setTimeout(() => { location.href = 'https://sites.google.com/view/pieejamibaspieteikums'; }, 300);
+};
 
 radit();
 </script>
