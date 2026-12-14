@@ -16,7 +16,7 @@
   .wrap{max-width:640px;margin:0 auto;padding:24px 16px 48px}
   header h1{font-size:1.5rem;margin:0 0 4px}
   header p{margin:0;color:var(--muted)}
-  .progress{display:flex;gap:6px;margin:20px 0 8px}
+  .progress{scroll-margin-top:12px;display:flex;gap:6px;margin:20px 0 8px}
   .progress span{flex:1;height:6px;border-radius:3px;background:var(--line);transition:background .3s}
   .progress span.on{background:var(--accent)}
   .steplabel{font-size:.9rem;color:var(--muted);margin-bottom:12px}
@@ -368,8 +368,12 @@ function radit(){
   $('#back').classList.toggle('hidden', cur === 0);
   $('#next').textContent = cur === steps.length-1 ? 'Iesniegt ✓' : 'Tālāk →';
   $('#err').textContent = '';
-  window.scrollTo({top:0, behavior:'smooth'});
-    try { document.body.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) {}
+  // Pārejot uz citu soli, ritina līdz soļu joslai (ne pašā augšā); pirmajā ielādē paliek augšā
+    if (window.__raditInit) {
+      const pr = document.querySelector('.progress');
+      try { pr.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) { window.scrollTo(0, pr.offsetTop); }
+    }
+    window.__raditInit = true;
 }
 
 $('#back').onclick = () => { cur--; radit(); };
