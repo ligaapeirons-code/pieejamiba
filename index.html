@@ -516,9 +516,12 @@ function iesniegt(){
 radit();
 </script>
 <script>
-// GitHub Pages versija: iestatījumus un iesniegšanu veic caur Apps Script tīmekļa lietotni
+// GitHub Pages versija: kategorijas rāda uzreiz (no lapas vai iepriekšējās reizes),
+// fonā pārbauda Apps Script, vai tās nav mainītas. Iesniegšana iet caur Apps Script.
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbwTMrnh8qtmCkq_8fGxMbp4FMHaIXgLk4qWYpJkV-q4-afXdrE8_zC51cnSnQ0U9a_G/exec';
+  // Kategoriju kopija, kas iekļauta lapā (atjaunojas automātiski, ja Kods.gs tiek mainīts)
+  var SNAP = {"kategorijas":[{"grupa":"Ielas un ārtelpa","nos":"Ietve","ikona":"🚶","bg":"#e2f3e7","line":"#7cbf91","problemas":["Nav ietves, jāpārvietojas pa brauktuvi","Pārāk augstas apmales","Bedres vai nelīdzens segums","Šķēršļi uz ietves (stabi, stendi, galdi u. c.)","Automašīnas, velosipēdi vai skrejriteņi traucē pārvietoties","Nenotīrīts sniegs","Apledojis vai slidens segums"]},{"grupa":"Ielas un ārtelpa","nos":"Gājēju pārejas un krustojumi","ikona":"🚸","bg":"#e3edfa","line":"#7fa6d6","problemas":["Pārāk augstas apmales","Pārāk īss zaļās gaismas signāls","Luksofora poga nedarbojas vai nav sasniedzama","Nav vai nedarbojas luksofora skaņas signāls","Nav vai ir bojāts taktilais segums","Sniega kaudzes vai vaļņi","Automašīna novietota uz pārejas"]},{"grupa":"Ielas un ārtelpa","nos":"Remontdarbi","ikona":"🚧","bg":"#fdf3d8","line":"#d6a93b","problemas":["Nav gājējiem paredzēta apvedceļa","Apvedceļš nav pieejams cilvēkiem ar kustību traucējumiem","Bloķēta ietve vai gājēju pāreja","Bloķēta sabiedriskā transporta pietura","Nav droša remontdarbu nožogojuma","Būvmateriāli vai tehnika traucē pārvietoties"]},{"grupa":"Transports un stāvvietas","nos":"Stāvvieta","ikona":"🅿️","bg":"#fbe4e2","line":"#dc958e","problemas":["Automašīna novietota invalīdu stāvvietā bez stāvvietu izmantošanas kartes","Nav cilvēkiem ar invaliditāti paredzētu stāvvietu vai to ir par maz","Pārāk šaura stāvvieta, apgrūtināta izkāpšana","Nav marķējuma vai ceļa zīmes","Nav pieejama ceļa no stāvvietas līdz ēkai","Nenotīrīts sniegs"]},{"grupa":"Transports un stāvvietas","nos":"Pietura","ikona":"🚏","bg":"#fbe7f1","line":"#d892b6","problemas":["Pietura nav sasniedzama","Nepiemērots apmales augstums iekāpšanai un izkāpšanai","Nav nojumes vai sola","Kustības saraksts nav sasniedzams vai salasāms","Nenotīrīts sniegs","Apledojis vai slidens segums"]},{"grupa":"Transports un stāvvietas","nos":"Sabiedriskais transports","ikona":"🚋","bg":"#eef6e0","line":"#7a9a3a","problemas":["Nav pandusa vai pacēlāja","Panduss vai pacēlājs nedarbojas","Vadītājs nenodrošināja palīdzību iekāpjot vai izkāpjot","Transports apstājās pārāk tālu no apmales","Nav ratiņkrēslam paredzētas vietas vai tā ir aizņemta","Netika nodrošināta droša ratiņkrēsla nostiprināšana","Nav vai nedarbojas pieturu skaņas paziņojumi"]},{"grupa":"Ēkas un piekļuve","nos":"Ieeja ēkā un uzbrauktuves","ikona":"🚪","bg":"#f3ebe3","line":"#bf9a78","problemas":["Ir pakāpieni, bet nav pieejamas alternatīvas ieejas","Pārāk stāva vai šaura uzbrauktuve","Smagas, grūti atveramas durvis","Pārāk augsts durvju slieksnis","Pieejamā ieeja ir aizslēgta","Nenotīrīts sniegs vai apledojis"]},{"grupa":"Ēkas un piekļuve","nos":"Kāpnes","ikona":"🪜","bg":"#ece8f8","line":"#9a8bd0","problemas":["Nav margu vai tās ir bojātas","Pārāk augsti vai nevienādi pakāpieni","Nav kontrastējoša pakāpienu marķējuma","Nav taktilā brīdinājuma seguma","Apledojis vai slidens segums"]},{"grupa":"Ēkas un piekļuve","nos":"Lifts un pacēlājs","ikona":"🛗","bg":"#e6f1f8","line":"#6aa3c8","problemas":["Nav lifta vai pacēlāja","Nedarbojas","Aizslēgts vai nepieciešama atslēga","Pārāk mazs ratiņkrēslam","Vadības vai izsaukšanas pogas nav sasniedzamas","Nav skaņas paziņojumu"]},{"grupa":"Ēkas un piekļuve","nos":"Tualete","ikona":"🚻","bg":"#e0f4f4","line":"#5aa8a8","problemas":["Nav pielāgotas tualetes","Aizslēgta vai jāprasa atslēga","Izmantota kā noliktava","Nepietiek vietas, lai pārvietotos ratiņkrēslā","Nav vai ir bojāti atbalsta rokturi","Trauksmes poga vai aukla nav sasniedzama vai nedarbojas"]},{"grupa":"Cits","nos":"Cita pieejamības problēma","ikona":"💬","bg":"#eef0f3","line":"#8a93a3","problemas":[]}],"whatsapp":"+371 22025922","maxFoto":5};
   function runner(ok, fail) {
     return {
       withSuccessHandler: function (f) { return runner(f, fail); },
@@ -535,26 +538,39 @@ radit();
     };
   }
   window.google = { script: { run: runner() } };
-  function start(cfg) {
+  var lietots = '';
+  function start(c) {
+    lietots = JSON.stringify(c);
     var code = document.getElementById('app').textContent
-      .replace('<?!= whatsappJson ?>', function () { return JSON.stringify(cfg.whatsapp); })
-      .replace('<?!= kategorijasJson ?>', function () { return JSON.stringify(cfg.kategorijas); })
-      .replace('<?!= maxFoto ?>', function () { return String(cfg.maxFoto); });
+      .replace('<?!= whatsappJson ?>', function () { return JSON.stringify(c.whatsapp); })
+      .replace('<?!= kategorijasJson ?>', function () { return JSON.stringify(c.kategorijas); })
+      .replace('<?!= maxFoto ?>', function () { return String(c.maxFoto); });
     var s = document.createElement('script');
     s.textContent = code;
     document.body.appendChild(s);
   }
-  function load(tries) {
+  function nolasit() { try { return JSON.parse(localStorage.getItem('pp_cfg')); } catch (e) { return null; } }
+  function saglabat(c) { try { localStorage.setItem('pp_cfg', JSON.stringify(c)); } catch (e) {} }
+  var kesa = nolasit();
+  start(kesa && kesa.kategorijas ? kesa : SNAP);
+  // Fonā: paņem jaunākās kategorijas (un „iesilda” skriptu iesniegšanai)
+  function atjaunot(meginajumi) {
     fetch(API + '?config=1')
       .then(function (r) { return r.json(); })
-      .then(start)
-      .catch(function () {
-        if (tries > 0) { setTimeout(function () { load(tries - 1); }, 1500); return; }
-        var e = document.getElementById('err');
-        if (e) e.textContent = 'Neizdevās ielādēt veidlapu. Lūdzu, pārlādē lapu.';
-      });
+      .then(function (c) {
+        if (!c || !c.kategorijas) return;
+        saglabat(c);
+        var jauns = JSON.stringify(c);
+        if (jauns === lietots) return;
+        // Pārlādē tikai tad, ja cilvēks vēl neko nav izvēlējies un jaunais ir saglabājies
+        var neskarts = !document.querySelector('.tile[aria-pressed="true"]') &&
+          !document.querySelector('.step').classList.contains('hidden');
+        var k = nolasit();
+        if (neskarts && k && JSON.stringify(k) === jauns) location.reload();
+      })
+      .catch(function () { if (meginajumi > 0) setTimeout(function () { atjaunot(meginajumi - 1); }, 3000); });
   }
-  load(2);
+  atjaunot(2);
 })();
 </script>
 </body>
