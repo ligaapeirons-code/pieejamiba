@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pieejamības problēmu pieteikums</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#fff; --text:#1f2937; --muted:#5b6475; --line:#dde2ea;
+    --accent:#3b6ea5; --accent-soft:#e6eef8; --ok:#2f7d4f; --err:#b3261e;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+  header h1{font-size:1.5rem;margin:0 0 4px}
+  header p{margin:0;color:var(--muted)}
+  .progress{display:flex;gap:6px;margin:20px 0 8px}
+  .progress span{flex:1;height:6px;border-radius:3px;background:var(--line);transition:background .3s}
+  .progress span.on{background:var(--accent)}
+  .steplabel{font-size:.9rem;color:var(--muted);margin-bottom:12px}
+  .card{background:var(--card);border-radius:var(--radius);padding:22px;
+    box-shadow:0 1px 3px rgba(20,30,50,.06);margin-bottom:16px}
+  .card h2{font-size:1.2rem;margin:0 0 4px}
+  .hint{color:var(--muted);font-size:.95rem;margin:0 0 16px}
+  label.f{display:block;font-weight:600;margin:14px 0 6px}
+  label.f .req{color:var(--err)}
+  input[type=text],input[type=date]{width:100%;padding:12px 14px;font:inherit;
+    border:1.5px solid var(--line);border-radius:10px;background:#fff}
+  input:focus-visible,button:focus-visible{outline:3px solid #9cc0e8;outline-offset:2px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .tile{border:2px solid transparent;border-radius:14px;padding:16px 10px;cursor:pointer;
+    text-align:center;font:inherit;font-weight:600;color:var(--text);
+    background:var(--tbg);transition:transform .1s,border-color .2s;position:relative}
+  .tile .ico{display:block;font-size:1.9rem;margin-bottom:6px}
+  .tile:hover{transform:translateY(-1px)}
+  .tile[aria-pressed=true]{border-color:var(--tline);box-shadow:0 0 0 3px var(--tbg)}
+  .tile[aria-pressed=true]::after{content:"✓";position:absolute;top:8px;right:10px;
+    width:22px;height:22px;border-radius:50%;background:var(--tline);color:#fff;font-size:.8rem;line-height:22px}
+  .cat{border-left:6px solid var(--tline);background:linear-gradient(90deg,var(--tbg),#fff 40%)}
+  .opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer}
+  .opt:hover{background:#f3f5f9}
+  .opt input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+  .other{margin:4px 0 0 46px;display:none}
+  .seg{display:flex;flex-wrap:wrap;gap:8px}
+  .seg label{flex:1;min-width:120px}
+  .seg input{position:absolute;opacity:0}
+  .seg span{display:block;text-align:center;padding:12px;border:1.5px solid var(--line);
+    border-radius:10px;cursor:pointer;font-weight:600}
+  .seg input:checked+span{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .seg input:focus-visible+span{outline:3px solid #9cc0e8}
+  .hidden{display:none}
+  .info{margin-top:14px;background:#e9f6ee;border-radius:12px;padding:14px 16px}
+  .info.urgent{background:#fdecea}
+  .sr{position:absolute;opacity:0;width:1px;height:1px}
+  .drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer;color:var(--muted)}
+  .drop:hover{border-color:var(--accent);color:var(--accent)}
+  .sr:focus-visible+.drop{outline:3px solid #9cc0e8;outline-offset:2px}
+  .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .thumbs div{position:relative}
+  .thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px}
+  .thumbs button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:26px;height:26px;
+    background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
+  .nr{font-size:1.1rem;font-weight:700;color:var(--accent)}
+  .wa-btn{display:inline-block;margin-top:10px;background:#3f9e62;color:#fff;text-decoration:none;
+    font-weight:600;padding:10px 16px;border-radius:10px}
+  .nav{display:flex;gap:10px;justify-content:space-between;margin-top:8px}
+  .btn{font:inherit;font-weight:600;padding:13px 22px;border-radius:12px;border:0;cursor:pointer}
+  .btn.pri{background:var(--accent);color:#fff;margin-left:auto}
+  .btn.sec{background:#e8ebf1;color:var(--text)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .err{color:var(--err);font-weight:600;min-height:1.5em;margin:6px 0 0}
+  .done{text-align:center;padding:36px 22px}
+  .done .big{font-size:3rem}
+  .demo{background:#fff8e1;border-radius:10px;padding:10px 14px;font-size:.9rem;margin-top:16px;text-align:left}
+  .demo pre{white-space:pre-wrap;font-size:.8rem;margin:6px 0 0}
+
+  /* Telefonam */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html,body{max-width:100%;overflow-x:hidden}
+  button,label,.tile{-webkit-tap-highlight-color:transparent}
+  .wrap,.card,input{max-width:100%;min-width:0}
+  h1,h2,.opt,.tile{overflow-wrap:anywhere}
+  @media (max-width:560px){
+    body{font-size:16px}
+    .wrap{padding:16px 12px 32px}
+    header h1{font-size:1.3rem}
+    .card{padding:16px;border-radius:14px}
+    .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .tile{padding:14px 6px}
+    .seg label{min-width:0;flex:1 1 30%}
+    .seg span{padding:12px 6px}
+    .other{margin-left:0}
+    .nav .btn{flex:1;padding:14px 12px}
+    .opt{padding:10px 6px}
+  }
+  /* Pogas un kļūdas vienmēr redzamas apakšā, arī telefonā */
+  .bottombar{position:sticky;bottom:0;z-index:10;background:var(--bg);padding:6px 0 12px;margin-top:8px}
+  .bottombar .err{margin:0 0 6px}
+  .bottombar .err:empty{min-height:0;margin:0}
+  .bottombar .nav{margin-top:0}
+  /* ===== Pieejamība vājredzīgiem ===== */
+  .a11y{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:14px}
+  .a11y .lbl{font-size:.95rem;color:var(--muted);font-weight:600}
+  .a11y button{font:inherit;font-weight:700;min-width:48px;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);cursor:pointer}
+  .a11y button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .opt{min-height:48px}
+  .opt input{width:26px;height:26px}
+  /* Augsts kontrasts */
+  html.hc{--bg:#fff;--card:#fff;--text:#000;--muted:#000;--line:#000;--accent:#0033a0;--accent-soft:#ffeb3b;--err:#b00000}
+  html.hc .card{border:2px solid #000;box-shadow:none}
+  html.hc .tile{background:#fff !important;border-color:#000}
+  html.hc .tile[aria-pressed=true]{background:#ffeb3b !important;box-shadow:0 0 0 3px #000}
+  html.hc .tile[aria-pressed=true]::after{background:#000}
+  html.hc .cat{background:#fff !important;border-left-color:#000}
+  html.hc input[type=text]{border:2px solid #000}
+  html.hc .seg span{border:2px solid #000}
+  html.hc .seg input:checked+span{background:#ffeb3b;color:#000}
+  html.hc .opt:hover{background:#ffeb3b}
+  html.hc .btn.pri{background:#000;color:#fff}
+  html.hc .btn.sec{background:#fff;color:#000;border:2px solid #000}
+  html.hc .progress span{background:#bbb}
+  html.hc .progress span.on{background:#000}
+  html.hc .info,html.hc .info.urgent{background:#fff;border:2px solid #000}
+  html.hc :focus-visible{outline:4px solid #ff6a00 !important;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="a11y" role="group" aria-label="Pieejamības iestatījumi">
+    <span class="lbl" aria-hidden="true">Teksts:</span>
+    <button type="button" data-z="1" aria-label="Parasts teksta izmērs" aria-pressed="true">A</button>
+    <button type="button" data-z="1.25" aria-label="Liels teksts" aria-pressed="false" style="font-size:1.15em">A+</button>
+    <button type="button" data-z="1.5" aria-label="Ļoti liels teksts" aria-pressed="false" style="font-size:1.3em">A++</button>
+    <button type="button" id="hcBtn" aria-pressed="false">◐ Augsts kontrasts</button>
+  </div>
+  <header>
+    <h1>♿ Pieejamības problēmu pieteikums</h1>
+    <p>Paldies, ka palīdzi padarīt pilsētu pieejamāku!</p>
+  </header>
+
+  <div class="progress" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <div class="steplabel" id="steplabel" aria-live="polite"></div>
+
+  <form id="f" novalidate>
+    <!-- 1. solis -->
+    <section class="step" data-title="Pamatinformācija">
+      <div class="card">
+        <h2>📍 Kas un kur?</h2>
+        <label class="f" for="vards">Pieteicēja vārds <span class="req">*</span></label>
+        <input type="text" id="vards" autocomplete="given-name">
+        <label class="f" for="vieta">Atrašanās vieta <span class="req">*</span></label>
+        <input type="text" id="vieta" placeholder="Piem., Brīvības iela 100, pie veikala">
+      </div>
+    </section>
+
+    <!-- 2. solis -->
+    <section class="step hidden" data-title="Kategorijas">
+      <div class="card">
+        <h2>Kur ir problēma?</h2>
+        <p class="hint">Izvēlies vienu vai vairākas kategorijas.</p>
+        <div class="tiles" id="tiles"></div>
+      </div>
+    </section>
+
+    <!-- 3. solis -->
+    <section class="step hidden" data-title="Problēmas">
+      <p class="hint">Atzīmē, kas tieši nav kārtībā.</p>
+      <div id="cats"></div>
+    </section>
+
+    <!-- 4. solis -->
+    <section class="step hidden" data-title="Steidzamība, foto un kontakti">
+      <div class="card">
+        <h2>⚠️ Vai tas ir steidzami?</h2>
+        <p class="hint">Steidzami ir tad, ja problēma tieši tagad apdraud drošību vai neļauj pārvietoties.</p>
+        <div class="seg" role="radiogroup">
+          <label><input type="radio" name="steidzami" value="Jā"><span>Jā, steidzami</span></label>
+          <label><input type="radio" name="steidzami" value="Nē"><span>Nē</span></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>📷 Foto <span style="font-weight:400;color:var(--muted)">(nav obligāti)</span></h2>
+        <p class="hint">Vari pievienot līdz <span id="maxFoto"></span> foto.</p>
+        <input type="file" id="foto" accept="image/*" multiple class="sr">
+        <label class="drop" for="foto">Pieskaries, lai uzņemtu vai pievienotu foto</label>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+      <div class="card">
+        <h2>📞 Kontaktinformācija <span style="font-weight:400;color:var(--muted)">(obligāti)</span></h2>
+        <p class="hint">Lai varam ar tevi sazināties, ja pieteikumā kaut kas būs jāprecizē. Tavu kontaktinformāciju redzēs tikai pieteikumu apstrādātāji, un nevienam citam tā netiks nodota.</p>
+        <label class="f" for="kontakts">E-pasts vai tālrunis</label>
+        <input type="text" id="kontakts" required placeholder="Piem., vards@epasts.lv vai 20000000">
+      </div>
+    </section>
+
+    <div class="bottombar">
+    <p class="err" id="err" role="alert"></p>
+    <div class="nav">
+      <button type="button" class="btn sec hidden" id="back">← Atpakaļ</button>
+      <button type="button" class="btn pri" id="next">Tālāk →</button>
+    </div>
+    </div>
+  </form>
+
+  <div class="card done hidden" id="done">
+    <div class="big">💙</div>
+    <h2>Paldies! Pieteikums saņemts.</h2>
+    <p class="hint">Pieteikuma numurs: <span class="nr" id="doneId"></span></p>
+    <div id="doneSteidz" class="info urgent hidden" style="text-align:center;margin-bottom:16px">
+      ⚠️ Pieteikums ir steidzams, tāpēc ziņo arī <b>Apeirona info tālrunim WhatsApp</b>.
+      <br><a class="wa-btn hidden" id="waBtn" target="_blank" rel="noopener">Atvērt WhatsApp</a>
+    </div>
+    <button class="btn pri" style="margin:0 auto" onclick="location.reload()">Pieteikt vēl vienu</button>
+    <div id="demo"></div>
+  </div>
+</div>
+
+<script type="text/plain" id="app">
+// Kategorijas un WhatsApp numuru forma saņem no Kods.gs (tās maina tikai tur)
+const APEIRONA_WHATSAPP = <?!= whatsappJson ?>;
+const KATEGORIJAS = <?!= kategorijasJson ?>;
+const MAX_FOTO = <?!= maxFoto ?>;
+
+const $ = s => document.querySelector(s);
+
+// Pieejamības iestatījumi: teksta izmērs un kontrasts (atceras šajā pārlūkā)
+(function(){
+  const wrap = document.querySelector('.wrap');
+  const zBtns = [...document.querySelectorAll('.a11y [data-z]')];
+  const hcBtn = document.getElementById('hcBtn');
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const put = (k, val) => { try { localStorage.setItem(k, val); } catch (e) {} };
+  function setZ(z){ wrap.style.zoom = z; zBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.z === String(z)))); put('pp_zoom', z); }
+  function setHC(on){ document.documentElement.classList.toggle('hc', on); hcBtn.setAttribute('aria-pressed', String(on)); put('pp_hc', on ? '1' : '0'); }
+  zBtns.forEach(b => { b.onclick = () => setZ(b.dataset.z); });
+  hcBtn.onclick = () => setHC(!document.documentElement.classList.contains('hc'));
+  setZ(get('pp_zoom') || '1');
+  const hc = get('pp_hc');
+  setHC(hc ? hc === '1' : !!(window.matchMedia && matchMedia('(prefers-contrast: more)').matches));
+})();
+const steps = [...document.querySelectorAll('.step')];
+let cur = 0, izveletas = new Set(), foto = [];
+
+// Kategoriju flīzes
+KATEGORIJAS.forEach((k,i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'tile'; b.setAttribute('aria-pressed','false');
+  b.style.setProperty('--tbg', k.bg); b.style.setProperty('--tline', k.line);
+  b.innerHTML = `<span class="ico" aria-hidden="true">${k.ikona}</span>${k.nos}`;
+  b.onclick = () => {
+    izveletas.has(i) ? izveletas.delete(i) : izveletas.add(i);
+    b.setAttribute('aria-pressed', izveletas.has(i));
+    $('#err').textContent = '';
+  };
+  $('#tiles').appendChild(b);
+});
+
+// Problēmu kartītes tikai izvēlētajām kategorijām
+function zimetProblemas(){
+  const prev = savaktProblemas(true);
+  $('#cats').innerHTML = '';
+  [...izveletas].sort((a,b)=>a-b).forEach(i => {
+    const k = KATEGORIJAS[i];
+    const c = document.createElement('div');
+    c.className = 'card cat'; c.dataset.i = i;
+    c.style.setProperty('--tbg', k.bg); c.style.setProperty('--tline', k.line);
+    c.innerHTML = `<h2>${k.ikona} ${k.nos}</h2>` +
+      k.problemas.map(p => `<label class="opt"><input type="checkbox" value="${p}"> ${p}</label>`).join('') +
+      `<label class="opt"><input type="checkbox" value="__cits"> Cits</label>
+       <input type="text" class="other" placeholder="Apraksti problēmu" aria-label="Cita problēma: ${k.nos}">`;
+    const cits = c.querySelector('[value=__cits]'), txt = c.querySelector('.other');
+    cits.onchange = () => { txt.style.display = cits.checked ? 'block' : 'none'; if (cits.checked) txt.focus(); };
+    // atjauno jau atzīmēto, ja atgriežas
+    const old = prev[k.nos];
+    if (old) c.querySelectorAll('input[type=checkbox]').forEach(cb => {
+      if (old.includes(cb.value)) cb.checked = true;
+      const o = old.find(x => x.startsWith('Cits: '));
+      if (cb.value === '__cits' && o) { cb.checked = true; txt.value = o.slice(6); txt.style.display='block'; }
+    });
+    $('#cats').appendChild(c);
+  });
+}
+
+function savaktProblemas(raw){
+  const r = {};
+  document.querySelectorAll('#cats .cat').forEach(c => {
+    const k = KATEGORIJAS[c.dataset.i], arr = [];
+    c.querySelectorAll('input[type=checkbox]:checked').forEach(cb => {
+      if (cb.value === '__cits') {
+        const t = c.querySelector('.other').value.trim();
+        if (t || raw) arr.push('Cits: ' + t);
+      } else arr.push(cb.value);
+    });
+    if (arr.length) r[k.nos] = arr;
+  });
+  return r;
+}
+
+const val = n => (document.querySelector(`input[name=${n}]:checked`)||{}).value || '';
+
+// Foto: saspiež līdz ~1600px, lai ātri nosūtās
+$('#maxFoto').textContent = MAX_FOTO;
+$('#foto').onchange = async e => {
+  for (const file of e.target.files) {
+    if (foto.length >= MAX_FOTO) { $('#err').textContent = `Var pievienot ne vairāk kā ${MAX_FOTO} foto.`; break; }
+    const f = await saspiest(file);
+    if (f) foto.push(f);
+  }
+  e.target.value = ''; zimetFoto();
+};
+function saspiest(file){
+  return new Promise(res => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.width*s); cv.height = Math.round(img.height*s);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      res({ dataUrl: cv.toDataURL('image/jpeg', 0.82) });
+    };
+    img.onerror = () => res(null);
+    img.src = url;
+  });
+}
+function zimetFoto(){
+  $('#thumbs').innerHTML = '';
+  foto.forEach((f,i) => {
+    const d = document.createElement('div');
+    d.innerHTML = `<img src="${f.dataUrl}" alt="Foto ${i+1}"><button type="button" aria-label="Noņemt foto ${i+1}">✕</button>`;
+    d.querySelector('button').onclick = () => { foto.splice(i,1); zimetFoto(); };
+    $('#thumbs').appendChild(d);
+  });
+}
+
+// Pārbaudes katram solim
+function parbaudit(){
+  if (cur === 0) {
+    if (!$('#vards').value.trim()) return 'Lūdzu, ieraksti savu vārdu.';
+    if (!$('#vieta').value.trim()) return 'Lūdzu, norādi atrašanās vietu.';
+  }
+  if (cur === 1 && !izveletas.size) return 'Izvēlies vismaz vienu kategoriju.';
+  if (cur === 2) {
+    const p = savaktProblemas(true);
+    for (const i of izveletas) {
+      const k = KATEGORIJAS[i].nos;
+      if (!p[k]) return `Atzīmē vismaz vienu problēmu kategorijā "${k}".`;
+      if (p[k].includes('Cits: ')) return `Apraksti "Cits" problēmu kategorijā "${k}".`;
+    }
+  }
+  if (cur === 3) {
+    if (!val('steidzami')) return 'Atbildi, vai problēma ir steidzama.';
+    const kon = $('#kontakts').value.trim();
+    const irEpasts = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(kon);
+    const irTalrunis = /^[\d\s+()\-]+$/.test(kon) && kon.replace(/\D/g, '').length >= 7;
+    if (!kon) return 'Lūdzu, norādi e-pastu vai tālruni, lai varam sazināties, ja būs kas jāprecizē.';
+      if (!irEpasts && !irTalrunis) return 'Ieraksti derīgu e-pasta adresi vai tālruņa numuru.';
+  }
+  return '';
+}
+
+function radit(){
+  steps.forEach((s,i) => s.classList.toggle('hidden', i !== cur));
+  document.querySelectorAll('.progress span').forEach((s,i) => s.classList.toggle('on', i <= cur));
+  $('#steplabel').textContent = `${cur+1}. solis no ${steps.length}: ${steps[cur].dataset.title}`;
+  $('#back').classList.toggle('hidden', cur === 0);
+  $('#next').textContent = cur === steps.length-1 ? 'Iesniegt ✓' : 'Tālāk →';
+  $('#err').textContent = '';
+  window.scrollTo({top:0, behavior:'smooth'});
+    try { document.body.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) {}
+}
+
+$('#back').onclick = () => { cur--; radit(); };
+$('#next').onclick = () => {
+  const e = parbaudit();
+  if (e) { $('#err').textContent = e; return; }
+  if (cur === 1) zimetProblemas();
+  if (cur < steps.length-1) { cur++; radit(); return; }
+  iesniegt();
+};
+
+function iesniegt(){
+  const dati = {
+    vards: $('#vards').value.trim(),
+    vieta: $('#vieta').value.trim(),
+    problemas: savaktProblemas(false),
+    steidzami: val('steidzami'),
+    kontakts: $('#kontakts').value.trim(),
+    foto: foto,
+  };
+  const btn = $('#next'); btn.disabled = true;
+  btn.textContent = foto.length ? 'Sūta foto…' : 'Sūta…';
+
+  const pabeigts = res => {
+    $('#f').classList.add('hidden'); document.querySelector('.progress').classList.add('hidden');
+    $('#steplabel').classList.add('hidden'); $('#done').classList.remove('hidden');
+    $('#doneId').textContent = res.id;
+      try { document.body.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) {}
+    if (dati.steidzami === 'Jā') {
+      $('#doneSteidz').classList.remove('hidden');
+      if (APEIRONA_WHATSAPP) {
+        const teksts = [`Steidzams pieteikums ${res.id}`, `Vieta: ${dati.vieta}`]
+          .concat(Object.keys(dati.problemas).map(k => `${k}: ${dati.problemas[k].join(', ')}`))
+          .concat(dati.kontakts ? [`Kontakts: ${dati.vards}, ${dati.kontakts}`] : []).join('\n');
+        $('#waBtn').href = 'https://wa.me/' + APEIRONA_WHATSAPP.replace(/\D/g, '') + '?text=' + encodeURIComponent(teksts);
+        $('#waBtn').classList.remove('hidden');
+      }
+    }
+  };
+
+  if (window.google && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(pabeigts)
+      .withFailureHandler(err => { btn.disabled = false; btn.textContent = 'Iesniegt ✓';
+        $('#err').textContent = 'Neizdevās nosūtīt. Mēģini vēlreiz. (' + err.message + ')'; })
+      .iesniegt(dati);
+  } else {
+    // Priekšskatījums: rāda, kas tiktu nosūtīts
+    const rad = Object.assign({}, dati, { foto: dati.foto.length + ' foto' });
+    $('#demo').innerHTML = `<div class="demo"><b>Priekšskatījums:</b> šie dati nonāktu tabulā:<pre>${
+      JSON.stringify(rad, null, 2).replace(/</g,'&lt;')}</pre></div>`;
+    setTimeout(() => pabeigts({ id: 'P-0000' }), 500);
+  }
+}
+
+radit();
+</script>
+<script>
+// GitHub Pages versija: iestatījumus un iesniegšanu veic caur Apps Script tīmekļa lietotni
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbwTMrnh8qtmCkq_8fGxMbp4FMHaIXgLk4qWYpJkV-q4-afXdrE8_zC51cnSnQ0U9a_G/exec';
+  function runner(ok, fail) {
+    return {
+      withSuccessHandler: function (f) { return runner(f, fail); },
+      withFailureHandler: function (f) { return runner(ok, f); },
+      iesniegt: function (d) {
+        fetch(API, { method: 'POST', body: JSON.stringify(d) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (j.ok) { if (ok) ok(j.res); }
+            else if (fail) fail(new Error(j.error || 'Kļūda'));
+          })
+          .catch(function (e) { if (fail) fail(e); });
+      }
+    };
+  }
+  window.google = { script: { run: runner() } };
+  function start(cfg) {
+    var code = document.getElementById('app').textContent
+      .replace('<?!= whatsappJson ?>', function () { return JSON.stringify(cfg.whatsapp); })
+      .replace('<?!= kategorijasJson ?>', function () { return JSON.stringify(cfg.kategorijas); })
+      .replace('<?!= maxFoto ?>', function () { return String(cfg.maxFoto); });
+    var s = document.createElement('script');
+    s.textContent = code;
+    document.body.appendChild(s);
+  }
+  function load(tries) {
+    fetch(API + '?config=1')
+      .then(function (r) { return r.json(); })
+      .then(start)
+      .catch(function () {
+        if (tries > 0) { setTimeout(function () { load(tries - 1); }, 1500); return; }
+        var e = document.getElementById('err');
+        if (e) e.textContent = 'Neizdevās ielādēt veidlapu. Lūdzu, pārlādē lapu.';
+      });
+  }
+  load(2);
+})();
+</script>
+</body>
+</html>
