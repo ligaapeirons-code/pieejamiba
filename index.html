@@ -109,6 +109,18 @@
   .bottombar .err{margin:0 0 6px}
   .bottombar .err:empty{min-height:0;margin:0}
   .bottombar .nav{margin-top:0}
+  .svgico{width:1.1em;height:1.1em;vertical-align:-.2em}
+  .fotoBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fotoBtns .drop{padding:18px 10px;font-weight:600}
+  .guide{border:2px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:14px;margin:0 0 14px}
+  .guide h3{margin:0 0 4px;font-size:1.05rem}
+  .guide .figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .guide figure{margin:0;background:#fff;border-radius:10px;padding:8px;text-align:center}
+  .guide svg{width:100%;height:auto;display:block}
+  .guide figcaption{font-size:.88rem;margin-top:6px;text-align:left}
+  .guide .piez{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+  @media (max-width:380px){.guide .figs{grid-template-columns:1fr}}
+  html.hc .guide{border-color:#000;background:#fff}
   /* Iesniegšanas gaidīšana */
   .wait{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;color:var(--accent);margin:0 0 8px}
   .wait::before{content:"";width:20px;height:20px;border-radius:50%;border:3px solid var(--accent-soft);border-top-color:var(--accent);animation:griezt .8s linear infinite;flex:none}
@@ -189,10 +201,15 @@
     <!-- 4. solis: foto un komentārs -->
     <section class="step hidden" data-title="Foto un komentārs">
       <div class="card">
-        <h2>📷 Foto <span style="font-weight:400;color:var(--muted)">(nav obligāti)</span></h2>
+        <h2>📷 Foto <span id="fotoObl" style="font-weight:400;color:var(--muted)">(nav obligāti)</span></h2>
         <p class="hint">Vari pievienot līdz <span id="maxFoto"></span> foto.</p>
-        <input type="file" id="foto" accept="image/*" multiple class="sr">
-        <label class="drop" for="foto">Pieskaries, lai uzņemtu vai pievienotu foto</label>
+        <div id="fotoPamaciba"></div>
+        <div class="fotoBtns">
+          <input type="file" id="fotoKamera" accept="image/*" capture="environment" class="sr">
+          <label class="drop" for="fotoKamera">📷 Uzņemt foto</label>
+          <input type="file" id="foto" accept="image/*" multiple class="sr">
+          <label class="drop" for="foto">🖼️ Izvēlēties no galerijas</label>
+        </div>
         <div class="thumbs" id="thumbs"></div>
       </div>
       <div class="card">
@@ -386,14 +403,16 @@ function vietaTeksts(){
 
 // Foto: saspiež līdz ~1280px, lai ātri nosūtās
 $('#maxFoto').textContent = MAX_FOTO;
-$('#foto').onchange = async e => {
+const pievienotFoto = async e => {
   for (const file of e.target.files) {
     if (foto.length >= MAX_FOTO) { $('#err').textContent = `Var pievienot ne vairāk kā ${MAX_FOTO} foto.`; break; }
     const f = await saspiest(file);
     if (f) foto.push(f);
   }
-  e.target.value = ''; zimetFoto();
+  e.target.value = ''; zimetFoto(); $('#err').textContent = '';
 };
+$('#foto').onchange = pievienotFoto;
+$('#fotoKamera').onchange = pievienotFoto;
 function saspiest(file){
   return new Promise(res => {
     const img = new Image(), url = URL.createObjectURL(file);
@@ -419,6 +438,60 @@ function zimetFoto(){
   });
 }
 
+// Auto invalīdu stāvvietā: vajag vismaz 2 foto un norādījumus, kā fotografēt
+const STAVV_FOTO = 2;
+function vajagStavvFoto(){
+  const p = savaktProblemas(false);
+  return Object.keys(p).some(k => p[k].some(x => /invalīdu stāvvietā bez/i.test(x)));
+}
+const PAMACIBA = `<div class="guide" role="note">
+  <h3>📸 Kā nofotografēt auto invalīdu stāvvietā</h3>
+  <p class="hint" style="margin:0">Lai pieteikumu varētu izskatīt, vajag vismaz ${STAVV_FOTO} foto:</p>
+  <div class="figs">
+    <figure>
+      <svg viewBox="0 0 160 110" role="img" aria-label="Auto invalīdu stāvvietā ar zīmi un numura zīmi">
+        <rect x="0" y="0" width="160" height="110" fill="#eef3f8"/>
+        <rect x="0" y="84" width="160" height="26" fill="#cfd5dd"/>
+        <rect x="24" y="88" width="96" height="18" fill="#3b6ea5" opacity=".35"/>
+        <rect x="138" y="30" width="4" height="56" fill="#7b8494"/>
+        <rect x="124" y="8" width="32" height="30" rx="3" fill="#1f5fbf"/>
+        <circle cx="138" cy="14" r="2.6" fill="#fff"/>
+        <path d="M138 17v7h6l2 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <circle cx="137" cy="29" r="5" stroke="#fff" stroke-width="2" fill="none"/>
+        <path d="M50 40h52l8 14H42z" fill="#8fb3d9" stroke="#9c3b31" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="34" y="52" width="84" height="30" rx="8" fill="#d0574b"/>
+        <rect x="38" y="80" width="12" height="8" rx="2" fill="#333"/>
+        <rect x="102" y="80" width="12" height="8" rx="2" fill="#333"/>
+        <rect x="40" y="58" width="14" height="7" rx="2" fill="#ffd36b"/>
+        <rect x="98" y="58" width="14" height="7" rx="2" fill="#ffd36b"/>
+        <rect x="60" y="66" width="32" height="10" rx="1.5" fill="#fff" stroke="#333"/>
+        <text x="76" y="73.5" font-size="7" font-family="sans-serif" text-anchor="middle" fill="#111">AB-1234</text>
+        <path d="M6 18V6h12M154 92v12h-12M6 92v12h12" stroke="#2f7d4f" stroke-width="3" fill="none"/>
+      </svg>
+      <figcaption><b>1.</b> Viss auto stāvvietā, lai redzama <b>invalīdu zīme vai marķējums</b> un <b>numura zīme</b>.</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 160 110" role="img" aria-label="Priekšējais stikls tuvplānā bez stāvvietas kartes">
+        <rect x="0" y="0" width="160" height="110" fill="#eef3f8"/>
+        <path d="M8 96L26 24h108l18 72z" fill="#d0574b"/>
+        <path d="M22 84L36 32h88l14 52z" fill="#bcd4ec" stroke="#555" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="74" y="34" width="12" height="6" rx="2" fill="#555"/>
+        <rect x="30" y="60" width="36" height="20" rx="2" fill="#fff" fill-opacity=".5" stroke="#b3261e" stroke-width="2" stroke-dasharray="4 3"/>
+        <path d="M36 64l24 12M60 64L36 76" stroke="#b3261e" stroke-width="3" stroke-linecap="round"/>
+        <path d="M6 18V6h12M154 18V6h-12M6 92v12h12M154 92v12h-12" stroke="#2f7d4f" stroke-width="3" fill="none"/>
+      </svg>
+      <figcaption><b>2.</b> Priekšējais stikls tuvplānā, lai redzams, ka aiz stikla <b>nav stāvvietas kartes</b>.</figcaption>
+    </figure>
+  </div>
+  <p class="piez">Fotografē auto un vietu, ne cilvēkus.</p>
+</div>`;
+function fotoSolis(){
+  const v = vajagStavvFoto();
+  $('#fotoPamaciba').innerHTML = v ? PAMACIBA : '';
+  $('#fotoObl').textContent = v ? `(obligāti — vismaz ${STAVV_FOTO})` : '(nav obligāti)';
+  $('#fotoObl').style.color = v ? 'var(--err)' : 'var(--muted)';
+}
+
 // Pārbaudes katram solim
 function parbaudit(){
   if (cur === 0 && !izveletas.size) return 'Izvēlies vismaz vienu kategoriju.';
@@ -431,6 +504,8 @@ function parbaudit(){
     }
   }
   if (cur === 2 && !$('#vieta').value.trim() && !gps) return 'Lūdzu, norādi atrašanās vietu: izmanto GPS vai ieraksti adresi.';
+  if (cur === 3 && vajagStavvFoto() && foto.length < STAVV_FOTO)
+    return `Pievieno vismaz ${STAVV_FOTO} foto: auto stāvvietā ar zīmi un numuru, un priekšējo stiklu, kur redzams, ka nav kartes.`;
   if (cur === 4) {
     if (!val('steidzami')) return 'Atbildi, vai problēma ir steidzama.';
     if (!$('#vards').value.trim()) return 'Lūdzu, ieraksti savu vārdu.';
@@ -450,6 +525,7 @@ function radit(){
   $('#back').classList.toggle('hidden', cur === 0);
   $('#next').textContent = cur === steps.length-1 ? 'Iesniegt ✓' : 'Tālāk →';
   $('#err').textContent = '';
+  if (cur === 3) fotoSolis();
   // Pārejot uz citu soli, ritina līdz soļu joslai (ne pašā augšā); pirmajā ielādē paliek augšā
   if (window.__raditInit) {
     const pr = document.querySelector('.progress');
@@ -521,7 +597,7 @@ radit();
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbwTMrnh8qtmCkq_8fGxMbp4FMHaIXgLk4qWYpJkV-q4-afXdrE8_zC51cnSnQ0U9a_G/exec';
   // Kategoriju kopija, kas iekļauta lapā (atjaunojas automātiski, ja Kods.gs tiek mainīts)
-  var SNAP = {"kategorijas":[{"grupa":"Ielas un ārtelpa","nos":"Ietve","ikona":"🚶","bg":"#e2f3e7","line":"#7cbf91","problemas":["Nav ietves, jāpārvietojas pa brauktuvi","Pārāk augstas apmales","Bedres vai nelīdzens segums","Šķēršļi uz ietves (stabi, stendi, galdi u. c.)","Automašīnas, velosipēdi vai skrejriteņi traucē pārvietoties","Nenotīrīts sniegs","Apledojis vai slidens segums"]},{"grupa":"Ielas un ārtelpa","nos":"Gājēju pārejas un krustojumi","ikona":"🚸","bg":"#e3edfa","line":"#7fa6d6","problemas":["Pārāk augstas apmales","Pārāk īss zaļās gaismas signāls","Luksofora poga nedarbojas vai nav sasniedzama","Nav vai nedarbojas luksofora skaņas signāls","Nav vai ir bojāts taktilais segums","Sniega kaudzes vai vaļņi","Automašīna novietota uz pārejas"]},{"grupa":"Ielas un ārtelpa","nos":"Remontdarbi","ikona":"🚧","bg":"#fdf3d8","line":"#d6a93b","problemas":["Nav gājējiem paredzēta apvedceļa","Apvedceļš nav pieejams cilvēkiem ar kustību traucējumiem","Bloķēta ietve vai gājēju pāreja","Bloķēta sabiedriskā transporta pietura","Nav droša remontdarbu nožogojuma","Būvmateriāli vai tehnika traucē pārvietoties"]},{"grupa":"Transports un stāvvietas","nos":"Stāvvieta","ikona":"🅿️","bg":"#fbe4e2","line":"#dc958e","problemas":["Automašīna novietota invalīdu stāvvietā bez stāvvietu izmantošanas kartes","Nav cilvēkiem ar invaliditāti paredzētu stāvvietu vai to ir par maz","Pārāk šaura stāvvieta, apgrūtināta izkāpšana","Nav marķējuma vai ceļa zīmes","Nav pieejama ceļa no stāvvietas līdz ēkai","Nenotīrīts sniegs"]},{"grupa":"Transports un stāvvietas","nos":"Pietura","ikona":"🚏","bg":"#fbe7f1","line":"#d892b6","problemas":["Pietura nav sasniedzama","Nepiemērots apmales augstums iekāpšanai un izkāpšanai","Nav nojumes vai sola","Kustības saraksts nav sasniedzams vai salasāms","Nenotīrīts sniegs","Apledojis vai slidens segums"]},{"grupa":"Transports un stāvvietas","nos":"Sabiedriskais transports","ikona":"🚋","bg":"#eef6e0","line":"#7a9a3a","problemas":["Nav pandusa vai pacēlāja","Panduss vai pacēlājs nedarbojas","Vadītājs nenodrošināja palīdzību iekāpjot vai izkāpjot","Transports apstājās pārāk tālu no apmales","Nav ratiņkrēslam paredzētas vietas vai tā ir aizņemta","Netika nodrošināta droša ratiņkrēsla nostiprināšana","Nav vai nedarbojas pieturu skaņas paziņojumi"]},{"grupa":"Ēkas un piekļuve","nos":"Ieeja ēkā un uzbrauktuves","ikona":"🚪","bg":"#f3ebe3","line":"#bf9a78","problemas":["Ir pakāpieni, bet nav pieejamas alternatīvas ieejas","Pārāk stāva vai šaura uzbrauktuve","Smagas, grūti atveramas durvis","Pārāk augsts durvju slieksnis","Pieejamā ieeja ir aizslēgta","Nenotīrīts sniegs vai apledojis"]},{"grupa":"Ēkas un piekļuve","nos":"Kāpnes","ikona":"🪜","bg":"#ece8f8","line":"#9a8bd0","problemas":["Nav margu vai tās ir bojātas","Pārāk augsti vai nevienādi pakāpieni","Nav kontrastējoša pakāpienu marķējuma","Nav taktilā brīdinājuma seguma","Apledojis vai slidens segums"]},{"grupa":"Ēkas un piekļuve","nos":"Lifts un pacēlājs","ikona":"🛗","bg":"#e6f1f8","line":"#6aa3c8","problemas":["Nav lifta vai pacēlāja","Nedarbojas","Aizslēgts vai nepieciešama atslēga","Pārāk mazs ratiņkrēslam","Vadības vai izsaukšanas pogas nav sasniedzamas","Nav skaņas paziņojumu"]},{"grupa":"Ēkas un piekļuve","nos":"Tualete","ikona":"🚻","bg":"#e0f4f4","line":"#5aa8a8","problemas":["Nav pielāgotas tualetes","Aizslēgta vai jāprasa atslēga","Izmantota kā noliktava","Nepietiek vietas, lai pārvietotos ratiņkrēslā","Nav vai ir bojāti atbalsta rokturi","Trauksmes poga vai aukla nav sasniedzama vai nedarbojas"]},{"grupa":"Cits","nos":"Cita pieejamības problēma","ikona":"💬","bg":"#eef0f3","line":"#8a93a3","problemas":[]}],"whatsapp":"+371 22025922","maxFoto":5};
+  var SNAP = {"kategorijas":[{"grupa":"Ielas un ārtelpa","nos":"Ietve","ikona":"🚶","bg":"#e2f3e7","line":"#7cbf91","problemas":["Nav ietves, jāpārvietojas pa brauktuvi","Pārāk augstas apmales","Bedres vai nelīdzens segums","Šķēršļi uz ietves (stabi, stendi, galdi u. c.)","Automašīnas, velosipēdi vai skrejriteņi traucē pārvietoties","Nenotīrīts sniegs","Apledojis vai slidens segums"]},{"grupa":"Ielas un ārtelpa","nos":"Gājēju pārejas un krustojumi","ikona":"🚸","bg":"#e3edfa","line":"#7fa6d6","problemas":["Pārāk augstas apmales","Pārāk īss zaļās gaismas signāls","Luksofora poga nedarbojas vai nav sasniedzama","Nav vai nedarbojas luksofora skaņas signāls","Nav vai ir bojāts taktilais segums","Sniega kaudzes vai vaļņi","Automašīna novietota uz pārejas"]},{"grupa":"Ielas un ārtelpa","nos":"Remontdarbi","ikona":"🚧","bg":"#fdf3d8","line":"#d6a93b","problemas":["Nav gājējiem paredzēta apvedceļa","Apvedceļš nav pieejams cilvēkiem ar kustību traucējumiem","Bloķēta ietve vai gājēju pāreja","Bloķēta sabiedriskā transporta pietura","Nav droša remontdarbu nožogojuma","Būvmateriāli vai tehnika traucē pārvietoties"]},{"grupa":"Transports un stāvvietas","nos":"Stāvvieta","ikona":"🅿️","bg":"#fbe4e2","line":"#dc958e","problemas":["Automašīna novietota invalīdu stāvvietā bez stāvvietu izmantošanas kartes","Nav cilvēkiem ar invaliditāti paredzētu stāvvietu vai to ir par maz","Pārāk šaura stāvvieta, apgrūtināta izkāpšana","Nav marķējuma vai ceļa zīmes","Nav pieejama ceļa no stāvvietas līdz ēkai","Nenotīrīts sniegs"]},{"grupa":"Transports un stāvvietas","nos":"Pietura","ikona":"🚏","bg":"#fbe7f1","line":"#d892b6","problemas":["Pietura nav sasniedzama","Nepiemērots apmales augstums iekāpšanai un izkāpšanai","Nav nojumes vai sola","Kustības saraksts nav sasniedzams vai salasāms","Nenotīrīts sniegs","Apledojis vai slidens segums"]},{"grupa":"Transports un stāvvietas","nos":"Sabiedriskais transports","ikona":"🚋","bg":"#eef6e0","line":"#7a9a3a","problemas":["Nav pandusa vai pacēlāja","Panduss vai pacēlājs nedarbojas","Vadītājs nenodrošināja palīdzību iekāpjot vai izkāpjot","Transports apstājās pārāk tālu no apmales","Nav ratiņkrēslam paredzētas vietas vai tā ir aizņemta","Netika nodrošināta droša ratiņkrēsla nostiprināšana","Nav vai nedarbojas pieturu skaņas paziņojumi"]},{"grupa":"Ēkas un piekļuve","nos":"Ieeja ēkā un uzbrauktuves","ikona":"🚪","bg":"#f3ebe3","line":"#bf9a78","problemas":["Ir pakāpieni, bet nav pieejamas alternatīvas ieejas","Pārāk stāva vai šaura uzbrauktuve","Smagas, grūti atveramas durvis","Pārāk augsts durvju slieksnis","Pieejamā ieeja ir aizslēgta","Nenotīrīts sniegs vai apledojis"]},{"grupa":"Ēkas un piekļuve","nos":"Kāpnes","ikona":"\u003csvg class=\"svgico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\">\u003cpath d=\"M1 31v-7h7.5v-7H16v-7h7.5V3H31v28z\" fill=\"#9a8bd0\"/>\u003cpath d=\"M2 17L24 1\" stroke=\"#5e4fa8\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\u003cpath d=\"M6 14.1V24M13.5 8.6V17M21 3.2V10\" stroke=\"#5e4fa8\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>\u003c/svg>","bg":"#ece8f8","line":"#9a8bd0","problemas":["Nav margu vai tās ir bojātas","Pārāk augsti vai nevienādi pakāpieni","Nav kontrastējoša pakāpienu marķējuma","Nav taktilā brīdinājuma seguma","Apledojis vai slidens segums"]},{"grupa":"Ēkas un piekļuve","nos":"Lifts un pacēlājs","ikona":"🛗","bg":"#e6f1f8","line":"#6aa3c8","problemas":["Nav lifta vai pacēlāja","Nedarbojas","Aizslēgts vai nepieciešama atslēga","Pārāk mazs ratiņkrēslam","Vadības vai izsaukšanas pogas nav sasniedzamas","Nav skaņas paziņojumu"]},{"grupa":"Ēkas un piekļuve","nos":"Tualete","ikona":"🚻","bg":"#e0f4f4","line":"#5aa8a8","problemas":["Nav pielāgotas tualetes","Aizslēgta vai jāprasa atslēga","Izmantota kā noliktava","Nepietiek vietas, lai pārvietotos ratiņkrēslā","Nav vai ir bojāti atbalsta rokturi","Trauksmes poga vai aukla nav sasniedzama vai nedarbojas"]},{"grupa":"Cits","nos":"Cita pieejamības problēma","ikona":"💬","bg":"#eef0f3","line":"#8a93a3","problemas":[]}],"whatsapp":"+371 22025922","maxFoto":5};
   function runner(ok, fail) {
     return {
       withSuccessHandler: function (f) { return runner(f, fail); },
