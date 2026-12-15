@@ -220,7 +220,7 @@
     <!-- 4. solis: foto un komentārs -->
     <section class="step hidden" data-title="Foto un komentārs">
       <div class="card">
-        <h2><span aria-hidden="true">📷</span> Foto <span id="fotoObl" style="font-weight:400;color:var(--muted)">(nav obligāti)</span></h2>
+        <h2><span aria-hidden="true">📷</span> Foto <span id="fotoObl" style="font-weight:400;color:var(--err)">(obligāti — vismaz 1)</span></h2>
         <p class="hint">Vari pievienot līdz <span id="maxFoto"></span> foto.</p>
         <div id="fotoPamaciba"></div>
         <div class="fotoBtns">
@@ -511,7 +511,8 @@ const FOTO_PRASIBAS = [
 ];
 function fotoPrasiba(){
   const p = savaktProblemas(false), visas = [].concat(...Object.values(p));
-  const r = { min: 0, html: '', kluda: '' };
+  // Vismaz 1 foto vajag jebkurai problēmai
+  const r = { min: 1, html: '', kluda: 'Pievieno vismaz 1 foto, kurā redzama problēma.' };
   FOTO_PRASIBAS.forEach(x => {
     if (!visas.some(t => x.re.test(t))) return;
     r.html += x.html;
