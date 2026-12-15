@@ -16,11 +16,16 @@
   /* Tumšais izskats kā 112 aplikācijā (ja telefonā ieslēgts tumšais režīms) */
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#161616; --card:#262626; --tile:#2b2b2b; --text:#f4f4f4; --muted:#c4c4c4; --line:#5a5a5a;
-      --field:#000; --ctl:#8a8a8a; --pikt:#8fb4ff; --accent:#8fb4ff; --accent-soft:#1f2c45; --sel:#8fb4ff;
+      --bg:#161616; --card:#262626; --tile:#2b2b2b; --text:#f4f4f4; --muted:#e6e6e6; --line:#5a5a5a;
+      --field:#000; --ctl:#bdbdbd; --pikt:#8fb4ff; --accent:#8fb4ff; --accent-soft:#1f2c45; --sel:#8fb4ff;
       --pri:#3f6fb5; --pri-text:#fff; --sec:#3a3a3a; --sec-text:#f4f4f4;
       --ok:#86d79f; --err:#ff8a80; --warn-bg:#3a2321; --ok-bg:#1f3326;
     }
+  }
+  /* Tumšajā režīmā izvēles rūtiņām gaiša, labi redzama apmale */
+  @media (prefers-color-scheme: dark) and (not (forced-colors: active)){
+    .opt input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:0;border:2px solid var(--ctl);border-radius:5px;background:var(--field);display:grid;place-content:center;cursor:pointer}
+    .opt input[type=checkbox]:checked{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat;border-color:var(--accent)}
   }
   *{box-sizing:border-box}
   html{scroll-padding-top:12px;scroll-padding-bottom:150px}
