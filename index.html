@@ -11,7 +11,7 @@
     --bg:#eef0f4; --card:#fff; --tile:#fff; --text:#1a1d24; --muted:#4f5869; --line:#c9cfd9;
     --field:#fff; --ctl:#767f8e; --pikt:#0a3a9a; --accent:#0a3a9a; --accent-soft:#e3ebfa; --sel:#0a3a9a;
     --pri:#0a3a9a; --pri-text:#fff; --sec:#dfe3ea; --sec-text:#1a1d24;
-    --ok:#1e6b3d; --err:#b3261e; --warn-bg:#fdecea; --ok-bg:#e6f4ea; --radius:16px;
+    --ok:#1e6b3d; --err:#b3261e; --obl:#b3261e; --warn-bg:#fdecea; --ok-bg:#e6f4ea; --radius:16px;
   }
   /* Tumšais izskats kā 112 aplikācijā (ja telefonā ieslēgts tumšais režīms) */
   @media (prefers-color-scheme: dark){
@@ -19,7 +19,7 @@
       --bg:#161616; --card:#262626; --tile:#2b2b2b; --text:#f4f4f4; --muted:#e6e6e6; --line:#5a5a5a;
       --field:#000; --ctl:#bdbdbd; --pikt:#8fb4ff; --accent:#8fb4ff; --accent-soft:#1f2c45; --sel:#8fb4ff;
       --pri:#3f6fb5; --pri-text:#fff; --sec:#3a3a3a; --sec-text:#f4f4f4;
-      --ok:#86d79f; --err:#ff8a80; --warn-bg:#3a2321; --ok-bg:#1f3326;
+      --ok:#86d79f; --err:#ff8a80; --obl:#f4f4f4; --warn-bg:#3a2321; --ok-bg:#1f3326;
     }
   }
   /* Tumšajā režīmā izvēles rūtiņām gaiša, labi redzama apmale */
@@ -225,7 +225,7 @@
     <!-- 4. solis: foto un komentārs -->
     <section class="step hidden" data-title="Foto un komentārs">
       <div class="card">
-        <h2><span aria-hidden="true">📷</span> Foto <span id="fotoObl" style="font-weight:400;color:var(--muted)">(obligāti — vismaz 1)</span></h2>
+        <h2><span aria-hidden="true">📷</span> Foto <span id="fotoObl" style="font-weight:400;color:var(--obl)">(obligāti — vismaz 1)</span></h2>
         <p class="hint">Vari pievienot līdz <span id="maxFoto"></span> foto.</p>
         <div id="fotoPamaciba"></div>
         <div class="fotoBtns">
