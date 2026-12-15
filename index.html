@@ -225,7 +225,7 @@
     <!-- 4. solis: foto un komentārs -->
     <section class="step hidden" data-title="Foto un komentārs">
       <div class="card">
-        <h2><span aria-hidden="true">📷</span> Foto <span id="fotoObl" style="font-weight:400;color:var(--err)">(obligāti — vismaz 1)</span></h2>
+        <h2><span aria-hidden="true">📷</span> Foto <span id="fotoObl" style="font-weight:400;color:var(--muted)">(obligāti — vismaz 1)</span></h2>
         <p class="hint">Vari pievienot līdz <span id="maxFoto"></span> foto.</p>
         <div id="fotoPamaciba"></div>
         <div class="fotoBtns">
@@ -529,7 +529,6 @@ function fotoSolis(){
   const r = fotoPrasiba();
   $('#fotoPamaciba').innerHTML = r.html;
   $('#fotoObl').textContent = r.min ? `(obligāti — vismaz ${r.min})` : '(nav obligāti)';
-  $('#fotoObl').style.color = r.min ? 'var(--err)' : 'var(--muted)';
 }
 
 // Pārbaudes katram solim
