@@ -61,6 +61,8 @@
   .cat h2 .pikt{width:40px;height:40px}
   .opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:48px}
   .opt:hover{background:var(--accent-soft)}
+  /* Atzīmētai izvēlei gaiša visa rinda, ne tikai kastīte */
+  .opt:has(input:checked),.opt.on{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--sel)}
   .opt input{width:26px;height:26px;accent-color:var(--accent);flex:none}
   .other{margin:4px 0 0 46px;display:none}
   .gps{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font:inherit;font-weight:600;
@@ -163,6 +165,7 @@
     .pikt{color:CanvasText}
     .svgico,.guide svg,.guide figure,.thumbs img{forced-color-adjust:none}
     .tile,.btn,.seg span,.drop,.gps,.thumbs button{border:2px solid ButtonText}
+    .opt:has(input:checked),.opt.on{forced-color-adjust:none;background:Highlight !important;color:HighlightText !important;box-shadow:none}
     .tile[aria-checked=true],.seg input:checked+span{forced-color-adjust:none;background:Highlight !important;color:HighlightText !important;border:3px solid Highlight}
     .tile[aria-checked=true] .pikt{color:HighlightText}
     .tile[aria-checked=true]::after{forced-color-adjust:none;background:HighlightText;color:Highlight}
@@ -254,6 +257,7 @@
         <input type="text" id="vards" aria-required="true" autocomplete="name">
         <label class="f" for="kontakts">E-pasts vai tālrunis <span class="req" aria-hidden="true">*</span></label>
         <input type="text" id="kontakts" required aria-required="true" autocomplete="email" placeholder="Piem., vards@epasts.lv vai 20000000">
+        <label class="opt" for="atcereties" style="margin-top:14px"><input type="checkbox" id="atcereties" aria-labelledby="atcerT"><span id="atcerT">Saglabāt manu vārdu un e-pastu vai tālruni šajā ierīcē nākamajai reizei</span></label>
       </div>
     </section>
 
@@ -598,6 +602,29 @@ $('#back').onclick = () => {
   if (history.state && history.state.solis === cur && cur > 0) history.back();
   else { cur--; radit(); }
 };
+// Saglabātie kontakti (tikai šajā ierīcē)
+(function(){
+  let k = null;
+  try { k = JSON.parse(localStorage.getItem('pp_kontakts')); } catch (e) {}
+  if (k && k.kontakts) {
+    if (!$('#vards').value) $('#vards').value = k.vards || '';
+    if (!$('#kontakts').value) $('#kontakts').value = k.kontakts;
+    $('#atcereties').checked = true;
+    $('#atcereties').closest('.opt').classList.add('on');
+  }
+})();
+function kontaktuAtminai(){
+  try {
+    if ($('#atcereties').checked) localStorage.setItem('pp_kontakts', JSON.stringify({ vards: $('#vards').value.trim(), kontakts: $('#kontakts').value.trim() }));
+    else localStorage.removeItem('pp_kontakts');
+  } catch (e) {}
+}
+// Rezerve pārlūkiem bez :has() — iekrāso visu rindu ar klasi
+document.addEventListener('change', e => {
+  const l = e.target.closest && e.target.closest('.opt');
+  if (l && e.target.type === 'checkbox') l.classList.toggle('on', e.target.checked);
+});
+
 $('#next').onclick = () => {
   const e = parbaudit();
   if (e) { kluda(e, kludasLauks); return; }
@@ -607,6 +634,7 @@ $('#next').onclick = () => {
 };
 
 function iesniegt(){
+  kontaktuAtminai();
   const dati = {
     vards: $('#vards').value.trim(),
     vieta: vietaTeksts(),
